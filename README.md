@@ -17,7 +17,7 @@ Meco es un cliente para el portal cautivo Nauta Hogar / ETECSA implementado en F
 - `lib/data/`: Capa de red y persistencia (`NautaClient`, `SessionManager`, `AppDatabase`, `AccountRepository`, `NetworkMonitor`).
 - `lib/state/`: Gestión de estado con `ChangeNotifier` (`NautaViewModel`, `UiState`).
 - `lib/ui/`: Pantallas equivalentes a la implementación original (`HomeScreen`, `AccountsScreen`, `AddEditAccountScreen`, `NetworkScreen`, `SettingsScreen`, `NautaTheme`).
-- `android/`: Runner de Android para Flutter (`com.aistudio.nauta.xwzcox`).
+- `android/`: Runner de Android para Flutter (`com.hivepen.meco`).
 
 ## Compilación (con Flutter SDK)
 

@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "com.example.nauta"
+    namespace = "com.hivepen.meco"
     compileSdk = 35
 
     compileOptions {
@@ -18,7 +18,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.aistudio.nauta.xwzcox"
+        applicationId = "com.hivepen.meco"
         minSdk = 26
         targetSdk = 35
         versionCode = 1

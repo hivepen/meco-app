@@ -12,8 +12,8 @@ Este repositorio contiene **Meco**, un cliente de Nauta Hogar (ETECSA) migrado �
    El repositorio debe mantenerse como un proyecto Flutter estándar (`pubspec.yaml`, `lib/`, `android/`) y nada más. No deben crearse proyectos nativos con Jetpack Compose ni carpetas de respaldo en la raíz.
 
 3. **Excepciones permitidas en la capa nativa**:
-   - **(a)** La carpeta `android/` correspondiente al runner estándar de Flutter, configurada con el mismo `applicationId` (`com.aistudio.nauta.xwzcox`), `namespace` (`com.example.nauta`) y nombre de aplicación (`Meco`).
-   - **(b)** Un `MethodChannel` puntual (`com.example.nauta/native`) únicamente para funciones del sistema operativo Android imposibles en Dart puro sin plugins adicionales pesados (lectura de RSSI Wi-Fi y puerta de enlace DHCP desde `WifiManager`, accesos directos dinámicos del launcher con `ShortcutManagerCompat` y notificación persistente del servicio en primer plano `ConnectionForegroundService`). Toda la lógica de negocio, estado, temporizadores, base de datos y red reside en Dart (`lib/`).
+   - **(a)** La carpeta `android/` correspondiente al runner estándar de Flutter, configurada con el mismo `applicationId` (`com.hivepen.meco`), `namespace` (`com.hivepen.meco`) y nombre de aplicación (`Meco`).
+   - **(b)** Un `MethodChannel` puntual (`com.hivepen.meco/native`) únicamente para funciones del sistema operativo Android imposibles en Dart puro sin plugins adicionales pesados (lectura de RSSI Wi-Fi y puerta de enlace DHCP desde `WifiManager`, accesos directos dinámicos del launcher con `ShortcutManagerCompat` y notificación persistente del servicio en primer plano `ConnectionForegroundService`). Toda la lógica de negocio, estado, temporizadores, base de datos y red reside en Dart (`lib/`).
 
 4. **Prohibición de generación de código (`build_runner`)**:
    **NO** utilices paquetes que requieran generación de código (`build_runner`, `freezed`, `json_serializable`, `drift_dev`, etc.), ya que en este entorno no se puede ejecutar el generador y el proyecto quedaría roto. Todos los modelos y capas de persistencia deben implementarse como clases Dart simples con serialización manual.

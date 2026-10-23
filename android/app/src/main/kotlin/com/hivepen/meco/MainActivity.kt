@@ -1,4 +1,4 @@
-package com.example.nauta
+package com.hivepen.meco
 
 import android.content.Context
 import android.content.Intent
@@ -14,7 +14,7 @@ import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterActivity() {
     companion object {
-        private const val CHANNEL = "com.example.nauta/native"
+        private const val CHANNEL = "com.hivepen.meco/native"
         var methodChannel: MethodChannel? = null
     }
 
@@ -32,7 +32,7 @@ class MainActivity : FlutterActivity() {
     }
 
     private fun handleShortcutIntent(intent: Intent?) {
-        if (intent?.action == "com.example.nauta.CONNECT") {
+        if (intent?.action == "com.hivepen.meco.CONNECT") {
             val accountId = intent.getIntExtra("ACCOUNT_ID", -1)
             if (accountId != -1) {
                 val channel = methodChannel
@@ -153,7 +153,7 @@ class MainActivity : FlutterActivity() {
                 val domain = account["domain"] as? String ?: ""
 
                 val intent = Intent(this, MainActivity::class.java).apply {
-                    action = "com.example.nauta.CONNECT"
+                    action = "com.hivepen.meco.CONNECT"
                     putExtra("ACCOUNT_ID", id)
                     flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
                 }

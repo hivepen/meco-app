@@ -4,7 +4,7 @@ import 'package:flutter/services.dart';
 import '../models/nauta_account.dart';
 
 class NetworkMonitor {
-  static const MethodChannel _channel = MethodChannel('com.example.nauta/native');
+  static const MethodChannel _channel = MethodChannel('com.hivepen.meco/native');
   final Random _random = Random();
 
   void setNativeCallHandler(Future<dynamic> Function(MethodCall call)? handler) {

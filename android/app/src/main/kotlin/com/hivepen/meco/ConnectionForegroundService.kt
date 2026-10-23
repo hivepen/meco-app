@@ -1,4 +1,4 @@
-package com.example.nauta
+package com.hivepen.meco
 
 import android.app.Notification
 import android.app.NotificationChannel
