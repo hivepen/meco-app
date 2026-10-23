@@ -1,0 +1,54 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="200dp"
+    android:height="160dp"
+    android:viewportWidth="200"
+    android:viewportHeight="160">
+    
+    <!-- Base Shadow -->
+    <path
+        android:fillColor="#1A000000"
+        android:pathData="M 40,130 C 40,140 160,140 160,130 C 160,120 40,120 40,130 Z" />
+
+    <!-- Antenna Left -->
+    <path
+        android:fillColor="#E0E5EC"
+        android:pathData="M 65,100 L 55,40 C 53,30 67,30 69,40 L 75,100 Z" />
+        
+    <!-- Antenna Left Highlight -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M 65,100 L 55,40 C 53,30 62,30 65,40 L 69,100 Z" />
+        
+    <!-- Antenna Right -->
+    <path
+        android:fillColor="#E0E5EC"
+        android:pathData="M 135,100 L 145,40 C 147,30 133,30 131,40 L 125,100 Z" />
+        
+    <!-- Antenna Right Highlight -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M 135,100 L 145,40 C 147,30 138,30 135,40 L 131,100 Z" />
+
+    <!-- Router Body Background (Soft grey for depth) -->
+    <path
+        android:fillColor="#E0E5EC"
+        android:pathData="M 40,110 C 40,85 160,85 160,110 C 160,125 40,125 40,110 Z" />
+        
+    <!-- Router Body Top (Pure white neumorphic surface) -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M 40,105 C 40,80 160,80 160,105 C 160,115 40,115 40,105 Z" />
+        
+    <!-- Indicator Lights -->
+    <!-- Power Light (Green) -->
+    <path
+        android:fillColor="#4CAF50"
+        android:pathData="M 90,105 A 3,3 0 1,1 96,105 A 3,3 0 1,1 90,105 Z" />
+    
+    <!-- Internet Light (Blue) -->
+    <path
+        android:fillColor="#2196F3"
+        android:pathData="M 104,105 A 3,3 0 1,1 110,105 A 3,3 0 1,1 104,105 Z" />
+
+</vector>

@@ -1,11 +1,27 @@
-<div align="center">
+# Meco (Flutter)
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+Meco es un cliente para el portal cautivo Nauta Hogar / ETECSA implementado en Flutter (Dart).
 
-  <h1>Built with AI Studio</h2>
+## Características
 
-  <p>The fastest path from prompt to production with Gemini.</p>
+- Gestión de múltiples cuentas Nauta (`@nauta.com.cu` y `@nauta.co.cu`) con avatar e ícono personalizables almacenadas en SQLite (`sqflite`).
+- Conexión, desconexión y consulta de tiempo restante contra `secure.etecsa.net:8443` con manejo de sesión, cookies en memoria y parseo HTML (`http` + `html`).
+- Temporizador en tiempo real, cálculo de costo estimado por tarifa (Internacional / Nacional) y programación de auto-desconexión.
+- Diagnóstico de estado de red (Internacional, Nacional, Portal Cautivo, Sin ADSL, Sin Red), intensidad de señal, acceso rápido a la IP del router y test de velocidad.
+- Notificación persistente en segundo plano y accesos directos dinámicos en Android.
 
-  <a href="https://aistudio.google.com/apps">Start building</a>
+## Estructura del Proyecto
 
-</div>
+- `lib/main.dart`: Punto de entrada, tema Material 3, navegación principal, cajón lateral (Drawer) y barra inferior.
+- `lib/models/`: Modelos de dominio en Dart puro (`NautaAccount`, `ConnectionStatus`).
+- `lib/data/`: Capa de red y persistencia (`NautaClient`, `SessionManager`, `AppDatabase`, `AccountRepository`, `NetworkMonitor`).
+- `lib/state/`: Gestión de estado con `ChangeNotifier` (`NautaViewModel`, `UiState`).
+- `lib/ui/`: Pantallas equivalentes a la implementación original (`HomeScreen`, `AccountsScreen`, `AddEditAccountScreen`, `NetworkScreen`, `SettingsScreen`, `NautaTheme`).
+- `android/`: Runner de Android para Flutter (`com.aistudio.nauta.xwzcox`).
+
+## Compilación (con Flutter SDK)
+
+```bash
+flutter pub get
+flutter run
+```
