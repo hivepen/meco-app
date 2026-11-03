@@ -32,23 +32,29 @@ class AccountsScreen extends StatelessWidget {
       isScrollControlled: true,
       builder: (sheetContext) {
         return Padding(
-          padding: const EdgeInsets.all(24.0),
+          padding: const EdgeInsets.all(8.0),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Container(
-                width: 80.0,
-                height: 80.0,
                 decoration: BoxDecoration(
-                  shape: BoxShape.circle,
+                  shape: BoxShape.rectangle,
+                  borderRadius: BorderRadius.only(
+                      topLeft:Radius.circular(26),
+                      topRight: Radius.circular(26),
+                      bottomLeft: Radius.circular(4),
+                      bottomRight: Radius.circular(4)),
                   color: Color(account.avatarColor),
                 ),
                 alignment: Alignment.center,
-                child: Icon(
-                  getIconByName(account.iconName),
-                  color: Colors.white,
-                  size: 40.0,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 30.0),
+                  child: Icon(
+                    getIconByName(account.iconName),
+                    color: Colors.white,
+                    size: 40.0,
+                  ),
                 ),
               ),
               const SizedBox(height: 16.0),
@@ -65,64 +71,58 @@ class AccountsScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 32.0),
-              Row(
+              Column(
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: [
-                  Column(
-                    children: [
-                      SizedBox(
-                        width: 56.0,
-                        height: 56.0,
-                        child: IconButton.filled(
-                          onPressed: () {
-                            Navigator.of(sheetContext).pop();
-                            onEditAccount(account);
-                          },
-                          style: IconButton.styleFrom(
-                            backgroundColor: colorScheme.primaryContainer,
-                          ),
-                          icon: Icon(
-                            Icons.edit,
-                            color: colorScheme.onPrimaryContainer,
-                            semanticLabel: 'Editar',
-                          ),
+                  ListTile(
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(28.0),
+                    ),
+                    horizontalTitleGap: 28,
+                    contentPadding: EdgeInsets.symmetric(vertical: 4, horizontal: 8),
+                    onTap: () {
+                      Navigator.of(sheetContext).pop();
+                      onEditAccount(account);
+                    },
+                    leading: Container(
+                      decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: theme.colorScheme.primaryContainer),
+                      child: Padding(
+                        padding: const EdgeInsets.all(8.0),
+                        child: Icon(
+                          Icons.edit,
+                          color: colorScheme.onPrimaryContainer,
+                          semanticLabel: 'Editar',
                         ),
                       ),
-                      const SizedBox(height: 8.0),
-                      Text(
-                        'Editar',
-                        style: theme.textTheme.bodyMedium,
-                      ),
-                    ],
+                    ),
+                    title: const Text('Editar'),
                   ),
-                  Column(
-                    children: [
-                      SizedBox(
-                        width: 56.0,
-                        height: 56.0,
-                        child: IconButton.filled(
-                          onPressed: () {
-                            Navigator.of(sheetContext).pop();
-                            onDeleteAccount(account);
-                          },
-                          style: IconButton.styleFrom(
-                            backgroundColor: colorScheme.errorContainer,
-                          ),
-                          icon: Icon(
-                            Icons.delete,
-                            color: colorScheme.error,
-                            semanticLabel: 'Eliminar',
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 8.0),
-                      Text(
-                        'Eliminar',
-                        style: theme.textTheme.bodyMedium?.copyWith(
+                  ListTile(
+                    onTap: () {
+                      Navigator.of(sheetContext).pop();
+                      onDeleteAccount(account);
+                    },
+                    horizontalTitleGap: 28,
+                    contentPadding: EdgeInsets.symmetric(vertical: 4, horizontal: 8),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(28.0),
+                    ),
+                    leading: Container(
+                      decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: theme.colorScheme.errorContainer),
+                      child: Padding(
+                        padding: const EdgeInsets.all(8.0),
+                        child: Icon(
+                          Icons.delete,
                           color: colorScheme.error,
+                          semanticLabel: 'Eliminar',
                         ),
                       ),
-                    ],
+                    ),
+                    title: const Text('Eliminar'),
                   ),
                 ],
               ),
@@ -210,9 +210,8 @@ class AccountCard extends StatelessWidget {
     final isActive = isOnline && account.fullUsername == activeUsername;
     final canConnect = !isOnline && !isLoading;
 
-    return Card(
+    return Card.filled(
       color: colorScheme.surface,
-      elevation: 2.0,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(24.0),
       ),
@@ -284,12 +283,6 @@ class AccountCard extends StatelessWidget {
               else
                 FilledButton(
                   onPressed: canConnect ? onConnect : null,
-                  style: FilledButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12.0),
-                    ),
-                  ),
                   child: const Text('Conectar'),
                 ),
             ],

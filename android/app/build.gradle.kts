@@ -6,7 +6,7 @@ plugins {
 
 android {
     namespace = "com.hivepen.meco"
-    compileSdk = 35
+    compileSdk = 36
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_21
@@ -40,7 +40,6 @@ android {
     buildTypes {
         release {
             signingConfig = signingConfigs.getByName("debug")
-            isMinifyEnabled = false
         }
     }
 }

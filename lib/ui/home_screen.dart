@@ -310,30 +310,32 @@ class HomeScreen extends StatelessWidget {
                     final account = accounts[index];
                     final isConnectingThis = uiState.isLoading &&
                         uiState.connectingAccountId == account.id;
-                    return GestureDetector(
-                      onTap: uiState.isLoading ? null : () => onConnect(account),
-                      child: Container(
-                        width: 72.0,
-                        height: 72.0,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: Color(account.avatarColor),
+                    return Card(
+                      shape: const CircleBorder(),
+                      color: Color(account.avatarColor),
+                      clipBehavior: Clip.antiAlias,
+                      child: InkWell(
+                        onTap: uiState.isLoading ? null : () => onConnect(account),
+                        child: SizedBox(
+                          width: 72.0,
+                          height: 72.0,
+                          child: Center(
+                            child: isConnectingThis
+                                ? const SizedBox(
+                                    width: 36.0,
+                                    height: 36.0,
+                                    child: CircularProgressIndicator(
+                                      color: Colors.white,
+                                      strokeWidth: 3.0,
+                                    ),
+                                  )
+                                : Icon(
+                                    getIconByName(account.iconName),
+                                    color: Colors.white,
+                                    size: 36.0,
+                                  ),
+                          ),
                         ),
-                        alignment: Alignment.center,
-                        child: isConnectingThis
-                            ? const SizedBox(
-                                width: 36.0,
-                                height: 36.0,
-                                child: CircularProgressIndicator(
-                                  color: Colors.white,
-                                  strokeWidth: 3.0,
-                                ),
-                              )
-                            : Icon(
-                                getIconByName(account.iconName),
-                                color: Colors.white,
-                                size: 36.0,
-                              ),
                       ),
                     );
                   },

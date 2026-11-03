@@ -226,17 +226,13 @@ class _MecoAppState extends State<MecoApp> {
               ),
             ),
           ),
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-            child: Divider(),
-          ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 4.0),
             child: ListTile(
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(28.0),
               ),
-              leading: const Icon(Icons.web),
+              leading: Icon(Icons.account_circle, color: theme.colorScheme.onSurfaceVariant.withValues(alpha:0.5)),
               title: const Text('Portal Nauta'),
               onTap: () {
                 Navigator.of(context).pop();
@@ -247,14 +243,16 @@ class _MecoAppState extends State<MecoApp> {
               },
             ),
           ),
+          Spacer(),
+          Divider(color: theme.colorScheme.onSurfaceVariant.withAlpha(20),),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 4.0),
             child: ListTile(
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(28.0),
               ),
-              leading: const Icon(Icons.info),
-              title: const Text('Información / Acerca de'),
+              leading: Icon(Icons.info, color: theme.colorScheme.onSurfaceVariant.withValues(alpha:0.5)),
+              title: const Text('Acerca de Meco'),
               onTap: () {
                 Navigator.of(context).pop();
                 _showInfoDialog();
@@ -268,7 +266,7 @@ class _MecoAppState extends State<MecoApp> {
                 borderRadius: BorderRadius.circular(28.0),
               ),
               leading: const Icon(Icons.favorite, color: Colors.red),
-              title: const Text('Donar (hivepen.com)'),
+              title: const Text('Apoyar'),
               onTap: () {
                 Navigator.of(context).pop();
                 launchUrl(
