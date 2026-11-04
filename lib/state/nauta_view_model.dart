@@ -10,6 +10,12 @@ import '../data/session_manager.dart';
 import '../models/connection_status.dart';
 import '../models/nauta_account.dart';
 
+bool get isDesktop =>
+    !kIsWeb &&
+    (defaultTargetPlatform == TargetPlatform.macOS ||
+        defaultTargetPlatform == TargetPlatform.windows ||
+        defaultTargetPlatform == TargetPlatform.linux);
+
 String formatTime(int secs) {
   final h = secs ~/ 3600;
   final m = (secs % 3600) ~/ 60;
@@ -42,6 +48,8 @@ class UiState {
   final double rateNational;
   final int scheduledDisconnectTime;
   final String? gatewayIp;
+  final bool isAutoReconnecting;
+  final int autoReconnectAttempt;
 
   const UiState({
     this.isOnline = false,
@@ -65,6 +73,8 @@ class UiState {
     this.rateNational = 2.5,
     this.scheduledDisconnectTime = 0,
     this.gatewayIp,
+    this.isAutoReconnecting = false,
+    this.autoReconnectAttempt = 0,
   });
 
   UiState copyWith({
@@ -94,6 +104,8 @@ class UiState {
     double? rateNational,
     int? scheduledDisconnectTime,
     String? gatewayIp,
+    bool? isAutoReconnecting,
+    int? autoReconnectAttempt,
   }) {
     return UiState(
       isOnline: isOnline ?? this.isOnline,
@@ -121,6 +133,8 @@ class UiState {
       scheduledDisconnectTime:
           scheduledDisconnectTime ?? this.scheduledDisconnectTime,
       gatewayIp: gatewayIp ?? this.gatewayIp,
+      isAutoReconnecting: isAutoReconnecting ?? this.isAutoReconnecting,
+      autoReconnectAttempt: autoReconnectAttempt ?? this.autoReconnectAttempt,
     );
   }
 }
@@ -133,11 +147,22 @@ class NautaViewModel extends ChangeNotifier {
   List<NautaAccount>? _accounts;
   List<NautaAccount>? get accounts => _accounts;
 
+  NautaAccount? _lastConnectedAccount;
+  NautaAccount? get lastConnectedAccount => _lastConnectedAccount;
+
   UiState _uiState = const UiState();
   UiState get uiState => _uiState;
 
   Timer? _tickingTimer;
+  Timer? _autoReconnectTimer;
+  bool _userInitiatedDisconnect = false;
+  bool _isCheckingHealth = false;
+  int _healthCheckCounter = 0;
+
   VoidCallback? onNavigateHomeFromShortcut;
+  VoidCallback? onConnectionDropped;
+  VoidCallback? onAutoReconnectSucceeded;
+  VoidCallback? onAutoReconnectFailed;
 
   Future<void> initialize() async {
     _sessionManager = await SessionManager.getInstance();
@@ -164,6 +189,7 @@ class NautaViewModel extends ChangeNotifier {
         activeUsername: sm.activeUsername,
       );
       notifyListeners();
+      _updateLastConnectedAccountFromActive(sm.activeUsername);
       _startTicking();
       await _networkMonitor.startConnectionService();
     }
@@ -174,6 +200,16 @@ class NautaViewModel extends ChangeNotifier {
     final initialShortcutId = await _networkMonitor.getInitialShortcutAccountId();
     if (initialShortcutId != null) {
       _connectFromShortcutId(initialShortcutId);
+    }
+  }
+
+  void _updateLastConnectedAccountFromActive(String activeUser) {
+    final list = _accounts ?? [];
+    for (final acc in list) {
+      if (acc.fullUsername == activeUser) {
+        _lastConnectedAccount = acc;
+        break;
+      }
     }
   }
 
@@ -244,9 +280,14 @@ class NautaViewModel extends ChangeNotifier {
         netStatus == ConnectionStatus.international;
 
     if (!isOnlineNow && sm.isOnline) {
-      await sm.clearSession();
-      await _networkMonitor.stopConnectionService();
-      _tickingTimer?.cancel();
+      if (!_userInitiatedDisconnect && isDesktop) {
+        _handleConnectionDrop();
+        return;
+      } else {
+        await sm.clearSession();
+        await _networkMonitor.stopConnectionService();
+        _tickingTimer?.cancel();
+      }
     }
 
     _uiState = _uiState.copyWith(
@@ -325,10 +366,16 @@ class NautaViewModel extends ChangeNotifier {
     final sm = _sessionManager;
     if (sm == null) return;
 
+    _userInitiatedDisconnect = false;
+    _autoReconnectTimer?.cancel();
+    _lastConnectedAccount = account;
+
     _uiState = _uiState.copyWith(
       isLoading: true,
       clearError: true,
       connectingAccountId: account.id,
+      isAutoReconnecting: false,
+      autoReconnectAttempt: 0,
     );
     notifyListeners();
 
@@ -379,7 +426,15 @@ class NautaViewModel extends ChangeNotifier {
     final sm = _sessionManager;
     if (sm == null) return;
 
-    _uiState = _uiState.copyWith(isLoading: true, clearError: true);
+    _userInitiatedDisconnect = true;
+    _autoReconnectTimer?.cancel();
+
+    _uiState = _uiState.copyWith(
+      isLoading: true,
+      clearError: true,
+      isAutoReconnecting: false,
+      autoReconnectAttempt: 0,
+    );
     notifyListeners();
 
     try {
@@ -431,6 +486,7 @@ class NautaViewModel extends ChangeNotifier {
 
   void _startTicking() {
     _tickingTimer?.cancel();
+    _healthCheckCounter = 0;
     _tickingTimer = Timer.periodic(const Duration(seconds: 1), (timer) async {
       final sm = _sessionManager;
       if (sm == null || !sm.isOnline) {
@@ -492,6 +548,18 @@ class NautaViewModel extends ChangeNotifier {
         );
         notifyListeners();
 
+        // Desktop periodic health check (every 10 seconds)
+        if (isDesktop &&
+            !_isCheckingHealth &&
+            !_uiState.isAutoReconnecting &&
+            !_userInitiatedDisconnect) {
+          _healthCheckCounter++;
+          if (_healthCheckCounter >= 10) {
+            _healthCheckCounter = 0;
+            _performHealthCheck();
+          }
+        }
+
         // Update Foreground Notification matching ConnectionService.kt
         final durationStr = formatTime(durationSecs);
         final remainingStr = formatTime(remainingSecs);
@@ -509,6 +577,140 @@ class NautaViewModel extends ChangeNotifier {
           sm.activeUsername,
           notificationText,
         );
+      }
+    });
+  }
+
+  Future<void> _performHealthCheck() async {
+    if (!_uiState.isOnline ||
+        _isCheckingHealth ||
+        _uiState.isAutoReconnecting ||
+        _userInitiatedDisconnect) {
+      return;
+    }
+    _isCheckingHealth = true;
+    try {
+      final netStatus = await NautaClient.checkConnectionDetails();
+      final isStillOnline = netStatus == ConnectionStatus.national ||
+          netStatus == ConnectionStatus.international;
+      if (!isStillOnline && _uiState.isOnline && !_userInitiatedDisconnect) {
+        _handleConnectionDrop();
+      }
+    } catch (_) {
+      if (_uiState.isOnline && !_userInitiatedDisconnect) {
+        _handleConnectionDrop();
+      }
+    } finally {
+      _isCheckingHealth = false;
+    }
+  }
+
+  Future<void> _handleConnectionDrop() async {
+    if (_uiState.isAutoReconnecting || _userInitiatedDisconnect) return;
+
+    _tickingTimer?.cancel();
+    final sm = _sessionManager;
+    if (sm != null) {
+      await sm.clearSession();
+      await _networkMonitor.stopConnectionService();
+    }
+
+    _uiState = _uiState.copyWith(
+      isOnline: false,
+      connectionStatus: ConnectionStatus.disconnected,
+      isLoading: false,
+      remainingTime: '',
+      activeUsername: '',
+      isAutoReconnecting: true,
+      autoReconnectAttempt: 0,
+    );
+    notifyListeners();
+
+    onConnectionDropped?.call();
+
+    _startAutoReconnect();
+  }
+
+  void _startAutoReconnect() {
+    if (_userInitiatedDisconnect) {
+      _uiState = _uiState.copyWith(isAutoReconnecting: false);
+      notifyListeners();
+      return;
+    }
+
+    NautaAccount? accountToReconnect = _lastConnectedAccount;
+    if (accountToReconnect == null &&
+        _accounts != null &&
+        _accounts!.isNotEmpty) {
+      accountToReconnect = _accounts!.first;
+    }
+
+    if (accountToReconnect == null) {
+      _uiState = _uiState.copyWith(isAutoReconnecting: false);
+      notifyListeners();
+      return;
+    }
+
+    const backoffDelays = [5, 10, 20, 40, 60];
+    final currentAttempt = _uiState.autoReconnectAttempt;
+
+    if (currentAttempt >= backoffDelays.length) {
+      _uiState = _uiState.copyWith(isAutoReconnecting: false);
+      notifyListeners();
+      onAutoReconnectFailed?.call();
+      return;
+    }
+
+    final delaySecs = backoffDelays[currentAttempt];
+    _autoReconnectTimer?.cancel();
+    _autoReconnectTimer = Timer(Duration(seconds: delaySecs), () async {
+      if (_userInitiatedDisconnect || !_uiState.isAutoReconnecting) return;
+
+      _uiState = _uiState.copyWith(
+        isLoading: true,
+        autoReconnectAttempt: currentAttempt + 1,
+      );
+      notifyListeners();
+
+      try {
+        final sm = _sessionManager;
+        if (sm == null) {
+          _startAutoReconnect();
+          return;
+        }
+
+        final fullUser = accountToReconnect!.fullUsername;
+        final success = await NautaClient.connect(
+          fullUser,
+          accountToReconnect.passwordEncrypted,
+          sm,
+        );
+
+        if (success) {
+          _lastConnectedAccount = accountToReconnect;
+          _uiState = _uiState.copyWith(
+            isOnline: true,
+            isLoading: false,
+            isAutoReconnecting: false,
+            autoReconnectAttempt: 0,
+            activeUsername: fullUser,
+          );
+          notifyListeners();
+
+          await _updateRemainingTime(fullUser);
+          _startTicking();
+          await _networkMonitor.startConnectionService();
+
+          onAutoReconnectSucceeded?.call();
+        } else {
+          _uiState = _uiState.copyWith(isLoading: false);
+          notifyListeners();
+          _startAutoReconnect();
+        }
+      } catch (_) {
+        _uiState = _uiState.copyWith(isLoading: false);
+        notifyListeners();
+        _startAutoReconnect();
       }
     });
   }
@@ -533,6 +735,7 @@ class NautaViewModel extends ChangeNotifier {
   @override
   void dispose() {
     _tickingTimer?.cancel();
+    _autoReconnectTimer?.cancel();
     super.dispose();
   }
 }

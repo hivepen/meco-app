@@ -49,38 +49,28 @@ class NautaTheme {
   static final ThemeData lightTheme = ThemeData(
     useMaterial3: true,
     brightness: Brightness.light,
-    scaffoldBackgroundColor: const Color(0xFFF0F4F8),
+    colorScheme: ColorScheme.fromSeed(
+      seedColor: const Color(0xFF5A78FF),
+      brightness: Brightness.light,
+      primary: const Color(0xFF5A78FF),
+      error: const Color(0xFFFF5E5E),
+    ),
     scrollbarTheme: const ScrollbarThemeData(
       thumbVisibility: WidgetStatePropertyAll(true),
-    ),
-    colorScheme: const ColorScheme.light(
-      primary: Color(0xFF5A78FF),
-      onPrimary: Colors.white,
-      primaryContainer: Color(0xFFE4EBFF),
-      onPrimaryContainer: Color(0xFF152A7B),
-      surface: Color(0xFFF0F4F8),
-      onSurface: Color(0xFF2C3E50),
-      error: Color(0xFFFF5E5E),
-      errorContainer: Color(0xFFFFE4E4),
     ),
   );
 
   static final ThemeData darkTheme = ThemeData(
     useMaterial3: true,
     brightness: Brightness.dark,
-    scaffoldBackgroundColor: const Color(0xFF1A1C23),
+    colorScheme: ColorScheme.fromSeed(
+      seedColor: const Color(0xFF5A78FF),
+      brightness: Brightness.dark,
+      primary: const Color(0xFF829FFF),
+      error: const Color(0xFFFF6B6B),
+    ),
     scrollbarTheme: const ScrollbarThemeData(
       thumbVisibility: WidgetStatePropertyAll(true),
-    ),
-    colorScheme: const ColorScheme.dark(
-      primary: Color(0xFF829FFF),
-      onPrimary: Colors.white,
-      primaryContainer: Color(0xFF2A3C7B),
-      onPrimaryContainer: Color(0xFFD4DEFF),
-      surface: Color(0xFF1A1C23),
-      onSurface: Color(0xFFE2E8F0),
-      error: Color(0xFFFF6B6B),
-      errorContainer: Color(0xFF4A1E1E),
     ),
   );
 }

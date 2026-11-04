@@ -2,7 +2,7 @@
 
 **ID del Change**: `desktop-tray-notifications`
 **Fase**: 3 — Presencia en escritorio
-**Estado**: Propuesto
+**Estado**: Completado
 **Depende de**: `adaptive-shell` (gestión de ventana).
 
 ## 1. Resumen

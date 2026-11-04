@@ -120,7 +120,7 @@ class HomeScreen extends StatelessWidget {
                 uiState.activeUsername,
                 textAlign: TextAlign.center,
                 style: theme.textTheme.titleMedium?.copyWith(
-                  color: colorScheme.onSurface.withOpacity(0.7),
+                  color: colorScheme.onSurface.withValues(alpha: 0.7),
                 ),
               ),
             ),
@@ -267,10 +267,6 @@ class HomeScreen extends StatelessWidget {
                       height: 56.0,
                       child: ElevatedButton(
                         onPressed: onDisconnect,
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: colorScheme.surface,
-                          foregroundColor: colorScheme.error,
-                        ),
                         child: const Text(
                           'Desconectar',
                           style: TextStyle(

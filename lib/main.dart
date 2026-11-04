@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:window_manager/window_manager.dart';
+import 'desktop/desktop_tray_service.dart';
 import 'models/nauta_account.dart';
 import 'state/nauta_view_model.dart';
 import 'ui/accounts_screen.dart';
@@ -13,12 +14,6 @@ import 'ui/home_screen.dart';
 import 'ui/nauta_theme.dart';
 import 'ui/network_screen.dart';
 import 'ui/settings_screen.dart';
-
-bool get isDesktop =>
-    !kIsWeb &&
-    (defaultTargetPlatform == TargetPlatform.macOS ||
-        defaultTargetPlatform == TargetPlatform.windows ||
-        defaultTargetPlatform == TargetPlatform.linux);
 
 const double kExpandedBreakpoint = 720.0;
 
@@ -42,7 +37,12 @@ void main() async {
   }
 
   final viewModel = NautaViewModel();
-  viewModel.initialize();
+  await viewModel.initialize();
+
+  if (isDesktop) {
+    await DesktopTrayService.instance.initialize(viewModel);
+  }
+
   runApp(MecoRootApp(viewModel: viewModel));
 }
 
@@ -350,7 +350,7 @@ class _MecoAppState extends State<MecoApp> {
 
     return Container(
       width: 240,
-      color: colorScheme.surface,
+      color: colorScheme.surfaceContainer,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -568,7 +568,7 @@ class _MecoAppState extends State<MecoApp> {
 
     if (isExpanded) {
       scaffoldContent = Scaffold(
-        backgroundColor: colorScheme.surface,
+        // backgroundColor: colorScheme.surface,
         floatingActionButton: _currentScreen == _ScreenType.accounts
             ? FloatingActionButton(
                 backgroundColor: colorScheme.primary,
