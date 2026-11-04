@@ -72,6 +72,11 @@ capturas de la app nativa original.
 - No tocar versiones de Gradle/AGP/Kotlin/Flutter/Dart/JDK sin causa y sin
   reportarlo antes. Prohibido el uso rutinario de
   `--android-skip-build-dependency-validation` para ocultar problemas reales.
+- Builds de Android lanzados desde el subshell del agente de Android Studio:
+  ese entorno inyecta ANDROID_PREFS_ROOT y ANDROID_USER_HOME a la vez y AGP
+  9 lo rechaza como fatal (AndroidLocationsException); prefijar con
+  `env -u ANDROID_PREFS_ROOT`. Desde la terminal no hace falta: esas
+  variables no vienen del shell (verificado en .zshrc/.zprofile/LaunchAgents).
 - Commits solo con la aprobación explícita de Carlos.
 - Los prompts para el agente son autónomos (sesión en blanco) y dicen fuera
   del bloque si van en el mismo chat o en uno nuevo, y en qué ventana.

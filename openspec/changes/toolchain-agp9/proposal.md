@@ -2,7 +2,7 @@
 
 **ID del Change**: `toolchain-agp9`
 **Fase**: 0 — Base sólida
-**Estado**: Propuesto
+**Estado**: Implementado
 **Depende de**: que el toolchain local esté subido a GitHub (push pendiente;
 es una acción simple, no un change, y no se mezcla con este bump).
 
