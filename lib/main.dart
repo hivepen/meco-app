@@ -4,6 +4,7 @@ import 'models/nauta_account.dart';
 import 'state/nauta_view_model.dart';
 import 'ui/accounts_screen.dart';
 import 'ui/add_edit_account_screen.dart';
+import 'ui/app_icons.dart';
 import 'ui/home_screen.dart';
 import 'ui/nauta_theme.dart';
 import 'ui/network_screen.dart';
@@ -112,7 +113,7 @@ class _MecoAppState extends State<MecoApp> {
         showDialog(
           context: context,
           builder: (dialogContext) => AlertDialog(
-            icon: const Icon(Icons.warning),
+            icon: Icon(AppIcons.warning),
             title: const Text('Error'),
             content: Text(error),
             actions: [
@@ -203,8 +204,8 @@ class _MecoAppState extends State<MecoApp> {
         ),
         leading: Builder(
           builder: (drawerContext) => IconButton(
-            icon: const Icon(
-              Icons.menu,
+            icon: Icon(
+              AppIcons.menu,
               semanticLabel: 'Menú Principal',
             ),
             onPressed: () => Scaffold.of(drawerContext).openDrawer(),
@@ -232,7 +233,7 @@ class _MecoAppState extends State<MecoApp> {
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(28.0),
               ),
-              leading: Icon(Icons.account_circle, color: theme.colorScheme.onSurfaceVariant.withValues(alpha:0.5)),
+              leading: Icon(AppIcons.accountCircle, color: theme.colorScheme.onSurfaceVariant.withValues(alpha:0.5)),
               title: const Text('Portal Nauta'),
               onTap: () {
                 Navigator.of(context).pop();
@@ -251,7 +252,7 @@ class _MecoAppState extends State<MecoApp> {
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(28.0),
               ),
-              leading: Icon(Icons.info, color: theme.colorScheme.onSurfaceVariant.withValues(alpha:0.5)),
+              leading: Icon(AppIcons.info, color: theme.colorScheme.onSurfaceVariant.withValues(alpha:0.5)),
               title: const Text('Acerca de Meco'),
               onTap: () {
                 Navigator.of(context).pop();
@@ -265,7 +266,7 @@ class _MecoAppState extends State<MecoApp> {
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(28.0),
               ),
-              leading: const Icon(Icons.favorite, color: Colors.red),
+              leading: Icon(AppIcons.favorite, color: Colors.red),
               title: const Text('Apoyar'),
               onTap: () {
                 Navigator.of(context).pop();
@@ -302,21 +303,21 @@ class _MecoAppState extends State<MecoApp> {
                   }
                 });
               },
-              destinations: const [
+              destinations: [
                 NavigationDestination(
-                  icon: Icon(Icons.home, semanticLabel: 'Inicio'),
+                  icon: Icon(AppIcons.home, semanticLabel: 'Inicio'),
                   label: 'Inicio',
                 ),
                 NavigationDestination(
-                  icon: Icon(Icons.people, semanticLabel: 'Cuentas'),
+                  icon: Icon(AppIcons.accounts, semanticLabel: 'Cuentas'),
                   label: 'Cuentas',
                 ),
                 NavigationDestination(
-                  icon: Icon(Icons.speed, semanticLabel: 'Red'),
+                  icon: Icon(AppIcons.network, semanticLabel: 'Red'),
                   label: 'Red',
                 ),
                 NavigationDestination(
-                  icon: Icon(Icons.settings, semanticLabel: 'Ajustes'),
+                  icon: Icon(AppIcons.settings, semanticLabel: 'Ajustes'),
                   label: 'Ajustes',
                 ),
               ],
@@ -331,8 +332,8 @@ class _MecoAppState extends State<MecoApp> {
                   _currentScreen = _ScreenType.accountForm;
                 });
               },
-              child: const Icon(
-                Icons.add,
+              child: Icon(
+                AppIcons.add,
                 color: Colors.white,
                 semanticLabel: 'Añadir Cuenta',
               ),

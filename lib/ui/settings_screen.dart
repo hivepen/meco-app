@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../state/nauta_view_model.dart';
+import 'app_icons.dart';
 
 class SettingsScreen extends StatelessWidget {
   final UiState uiState;
@@ -94,7 +95,7 @@ class SettingsScreen extends StatelessWidget {
 
         // Theme Settings
         Padding(
-          padding: const EdgeInsets.only(bottom: 8.0),
+          padding: const EdgeInsets.only(bottom: 8.0, left: 16.0),
           child: Text(
             'Apariencia',
             style: theme.textTheme.labelLarge?.copyWith(
@@ -102,9 +103,7 @@ class SettingsScreen extends StatelessWidget {
             ),
           ),
         ),
-        Card(
-          color: colorScheme.surface,
-          elevation: 2.0,
+        Card.filled(
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(24.0),
           ),
@@ -144,7 +143,7 @@ class SettingsScreen extends StatelessWidget {
 
         // Tariff Settings
         Padding(
-          padding: const EdgeInsets.only(bottom: 8.0),
+          padding: const EdgeInsets.only(bottom: 8.0, left: 16.0),
           child: Text(
             'Tarifas (CUP / Hora)',
             style: theme.textTheme.labelLarge?.copyWith(
@@ -152,9 +151,7 @@ class SettingsScreen extends StatelessWidget {
             ),
           ),
         ),
-        Card(
-          color: colorScheme.surface,
-          elevation: 2.0,
+        Card.filled(
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(24.0),
           ),
@@ -171,18 +168,16 @@ class SettingsScreen extends StatelessWidget {
                     children: [
                       Text(
                         'Internacional: ${uiState.rateInternational} CUP',
-                        style: theme.textTheme.titleMedium,
+                        style: theme.textTheme.bodyLarge,
                       ),
                       Text(
                         'Nacional: ${uiState.rateNational} CUP',
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: Colors.grey,
-                        ),
+                        style: theme.textTheme.bodyLarge
                       ),
                     ],
                   ),
-                  const Icon(
-                    Icons.edit,
+                  Icon(
+                    AppIcons.edit,
                     color: Colors.grey,
                     semanticLabel: 'Editar Tarifas',
                   ),
@@ -196,7 +191,7 @@ class SettingsScreen extends StatelessWidget {
 
         // Developer Mode
         Padding(
-          padding: const EdgeInsets.only(bottom: 8.0),
+          padding: const EdgeInsets.only(bottom: 8.0, left: 16.0),
           child: Text(
             'Avanzado',
             style: theme.textTheme.labelLarge?.copyWith(
@@ -204,9 +199,7 @@ class SettingsScreen extends StatelessWidget {
             ),
           ),
         ),
-        Card(
-          color: colorScheme.surface,
-          elevation: 2.0,
+        Card.filled(
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(24.0),
           ),

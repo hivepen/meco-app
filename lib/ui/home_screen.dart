@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/nauta_account.dart';
 import '../state/nauta_view_model.dart';
+import 'app_icons.dart';
 import 'nauta_theme.dart';
 
 class HomeScreen extends StatelessWidget {
@@ -193,8 +194,8 @@ class HomeScreen extends StatelessWidget {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(
-                      Icons.attach_money,
+                    Icon(
+                      AppIcons.attachMoney,
                       color: Colors.grey,
                       size: 20.0,
                     ),
@@ -278,8 +279,8 @@ class HomeScreen extends StatelessWidget {
                       ),
                       icon: Icon(
                         uiState.scheduledDisconnectTime > 0
-                            ? Icons.timer_off
-                            : Icons.timer,
+                            ? AppIcons.timerOff
+                            : AppIcons.timer,
                         semanticLabel: 'Programar desconexión',
                       ),
                     ),

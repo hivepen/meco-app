@@ -1,6 +1,7 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
 import '../models/nauta_account.dart';
+import 'app_icons.dart';
 import 'nauta_theme.dart';
 
 class AddEditAccountScreen extends StatefulWidget {
@@ -132,7 +133,7 @@ class _AddEditAccountScreenState extends State<AddEditAccountScreen> {
                     ),
                     alignment: Alignment.center,
                     child: isSelected
-                        ? const Icon(Icons.check, color: Colors.white, size: 20.0)
+                        ? Icon(AppIcons.check, color: Colors.white, size: 20.0)
                         : null,
                   ),
                 );

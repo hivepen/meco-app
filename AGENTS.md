@@ -17,3 +17,6 @@ Este repositorio contiene **Meco**, un cliente de Nauta Hogar (ETECSA) migrado �
 
 4. **Prohibición de generación de código (`build_runner`)**:
    **NO** utilices paquetes que requieran generación de código (`build_runner`, `freezed`, `json_serializable`, `drift_dev`, etc.), ya que en este entorno no se puede ejecutar el generador y el proyecto quedaría roto. Todos los modelos y capas de persistencia deben implementarse como clases Dart simples con serialización manual.
+
+5. **Sistema de íconos semántico (`AppIcons`)**:
+   Cualquier elemento nuevo de cromo de UI o acción genérica de la interfaz debe agregarse y consumirse exclusivamente a través de los tokens de `AppIcons` (`lib/ui/app_icons.dart`). No utilices `Icons.xxx` o `CupertinoIcons.xxx` directamente en los widgets de UI salvo para los íconos de personalización de identidad de cuentas en `nauta_theme.dart`.

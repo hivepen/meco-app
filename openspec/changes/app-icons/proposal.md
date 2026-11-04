@@ -2,7 +2,7 @@
 
 **ID del Change**: `app-icons`
 **Fase**: 1 — Íconos
-**Estado**: Propuesto
+**Estado**: Completado
 **Depende de**: nada (puede hacerse en paralelo a la Fase 0). **Bloquea a**:
 `adaptive-shell` (la navegación adaptativa consume estos tokens).
 

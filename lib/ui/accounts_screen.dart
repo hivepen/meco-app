@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/nauta_account.dart';
 import '../state/nauta_view_model.dart';
+import 'app_icons.dart';
 import 'nauta_theme.dart';
 
 class AccountsScreen extends StatelessWidget {
@@ -91,7 +92,7 @@ class AccountsScreen extends StatelessWidget {
                       child: Padding(
                         padding: const EdgeInsets.all(8.0),
                         child: Icon(
-                          Icons.edit,
+                          AppIcons.edit,
                           color: colorScheme.onPrimaryContainer,
                           semanticLabel: 'Editar',
                         ),
@@ -116,7 +117,7 @@ class AccountsScreen extends StatelessWidget {
                       child: Padding(
                         padding: const EdgeInsets.all(8.0),
                         child: Icon(
-                          Icons.delete,
+                          AppIcons.delete,
                           color: colorScheme.error,
                           semanticLabel: 'Eliminar',
                         ),

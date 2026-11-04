@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../models/connection_status.dart';
 import '../state/nauta_view_model.dart';
+import 'app_icons.dart';
 
 class NetworkScreen extends StatelessWidget {
   final UiState uiState;
@@ -98,12 +99,12 @@ class NetworkScreen extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                     children: [
                       NetworkStatItem(
-                        icon: Icons.wifi,
+                        icon: AppIcons.wifi,
                         label: 'Wi-Fi',
                         value: '${uiState.wifiSignal}%',
                       ),
                       NetworkStatItem(
-                        icon: Icons.cell_tower,
+                        icon: AppIcons.cellTower,
                         label: 'Celular',
                         value: '${uiState.cellSignal}%',
                       ),
@@ -230,7 +231,7 @@ class NetworkScreen extends StatelessWidget {
                         ),
                       ),
                       Icon(
-                        Icons.settings_ethernet,
+                        AppIcons.router,
                         color: colorScheme.primary,
                         semanticLabel: 'Router',
                       ),
@@ -244,7 +245,7 @@ class NetworkScreen extends StatelessWidget {
             padding: const EdgeInsets.only(bottom: 16.0),
             child: TextButton.icon(
               onPressed: onRefresh,
-              icon: const Icon(Icons.refresh),
+              icon: Icon(AppIcons.refresh),
               label: const Text('Refrescar Estado'),
             ),
           ),
