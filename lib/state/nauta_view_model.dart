@@ -28,8 +28,8 @@ class UiState {
   final String remainingTime;
   final String activeUsername;
   final String? error;
-  final int wifiSignal;
-  final int cellSignal;
+  final int? wifiSignal;
+  final int? cellSignal;
   final bool isTestingSpeed;
   final double? speedMbps;
   final bool isDeveloperModeEnabled;
@@ -51,8 +51,8 @@ class UiState {
     this.remainingTime = '',
     this.activeUsername = '',
     this.error,
-    this.wifiSignal = 0,
-    this.cellSignal = 0,
+    this.wifiSignal,
+    this.cellSignal,
     this.isTestingSpeed = false,
     this.speedMbps,
     this.isDeveloperModeEnabled = false,
@@ -78,7 +78,9 @@ class UiState {
     String? error,
     bool clearError = false,
     int? wifiSignal,
+    bool clearWifiSignal = false,
     int? cellSignal,
+    bool clearCellSignal = false,
     bool? isTestingSpeed,
     double? speedMbps,
     bool clearSpeedMbps = false,
@@ -103,8 +105,8 @@ class UiState {
       remainingTime: remainingTime ?? this.remainingTime,
       activeUsername: activeUsername ?? this.activeUsername,
       error: clearError ? null : (error ?? this.error),
-      wifiSignal: wifiSignal ?? this.wifiSignal,
-      cellSignal: cellSignal ?? this.cellSignal,
+      wifiSignal: clearWifiSignal ? null : (wifiSignal ?? this.wifiSignal),
+      cellSignal: clearCellSignal ? null : (cellSignal ?? this.cellSignal),
       isTestingSpeed: isTestingSpeed ?? this.isTestingSpeed,
       speedMbps: clearSpeedMbps ? null : (speedMbps ?? this.speedMbps),
       isDeveloperModeEnabled:
@@ -274,7 +276,9 @@ class NautaViewModel extends ChangeNotifier {
     final gwIp = await _networkMonitor.getGatewayIp();
     _uiState = _uiState.copyWith(
       wifiSignal: wifi,
+      clearWifiSignal: wifi == null,
       cellSignal: cell,
+      clearCellSignal: cell == null,
       gatewayIp: gwIp,
     );
     notifyListeners();

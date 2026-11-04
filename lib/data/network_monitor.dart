@@ -1,11 +1,9 @@
 import 'dart:io';
-import 'dart:math';
 import 'package:flutter/services.dart';
 import '../models/nauta_account.dart';
 
 class NetworkMonitor {
   static const MethodChannel _channel = MethodChannel('com.hivepen.meco/native');
-  final Random _random = Random();
 
   void setNativeCallHandler(Future<dynamic> Function(MethodCall call)? handler) {
     _channel.setMethodCallHandler(handler);
@@ -19,18 +17,17 @@ class NetworkMonitor {
     }
   }
 
-  Future<int> getWifiSignalStrength() async {
+  Future<int?> getWifiSignalStrength() async {
     try {
       final signal = await _channel.invokeMethod<int>('getWifiSignalStrength');
-      return signal ?? 0;
+      return signal;
     } catch (_) {
-      return 0;
+      return null;
     }
   }
 
-  int getCellularSignalStrength() {
-    // Same as NetworkMonitor.kt: (40..100).random()
-    return 40 + _random.nextInt(61);
+  int? getCellularSignalStrength() {
+    return null;
   }
 
   Future<String?> getGatewayIp() async {
@@ -83,17 +80,17 @@ class NetworkMonitor {
 
   Future<double> testSpeed() async {
     final client = HttpClient()
-      ..connectionTimeout = const Duration(milliseconds: 3000)
-      ..idleTimeout = const Duration(milliseconds: 3000);
+      ..connectionTimeout = const Duration(milliseconds: 10000)
+      ..idleTimeout = const Duration(milliseconds: 10000);
     try {
       final start = DateTime.now().millisecondsSinceEpoch;
       final request = await client
           .getUrl(Uri.parse('https://speed.cloudflare.com/__down?bytes=1000000'))
-          .timeout(const Duration(milliseconds: 3000));
-      final response = await request.close().timeout(const Duration(milliseconds: 3000));
+          .timeout(const Duration(milliseconds: 10000));
+      final response = await request.close().timeout(const Duration(milliseconds: 10000));
 
       int bytesRead = 0;
-      await for (final chunk in response.timeout(const Duration(milliseconds: 3000))) {
+      await for (final chunk in response.timeout(const Duration(milliseconds: 10000))) {
         bytesRead += chunk.length;
       }
 

@@ -100,12 +100,16 @@ class NetworkScreen extends StatelessWidget {
                       NetworkStatItem(
                         icon: AppIcons.wifi,
                         label: 'Wi-Fi',
-                        value: '${uiState.wifiSignal}%',
+                        value: uiState.wifiSignal != null
+                            ? '${uiState.wifiSignal}%'
+                            : 'No disponible',
                       ),
                       NetworkStatItem(
                         icon: AppIcons.cellTower,
                         label: 'Celular',
-                        value: '${uiState.cellSignal}%',
+                        value: uiState.cellSignal != null
+                            ? '${uiState.cellSignal}%'
+                            : 'No disponible',
                       ),
                     ],
                   ),
