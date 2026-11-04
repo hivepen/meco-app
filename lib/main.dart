@@ -1,5 +1,9 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:window_manager/window_manager.dart';
 import 'models/nauta_account.dart';
 import 'state/nauta_view_model.dart';
 import 'ui/accounts_screen.dart';
@@ -10,11 +14,61 @@ import 'ui/nauta_theme.dart';
 import 'ui/network_screen.dart';
 import 'ui/settings_screen.dart';
 
-void main() {
+bool get isDesktop =>
+    !kIsWeb &&
+    (defaultTargetPlatform == TargetPlatform.macOS ||
+        defaultTargetPlatform == TargetPlatform.windows ||
+        defaultTargetPlatform == TargetPlatform.linux);
+
+const double kExpandedBreakpoint = 720.0;
+
+void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  if (isDesktop) {
+    await windowManager.ensureInitialized();
+    const windowOptions = WindowOptions(
+      size: Size(1100, 750),
+      minimumSize: Size(400, 600),
+      center: true,
+      backgroundColor: Colors.transparent,
+      skipTaskbar: false,
+      titleBarStyle: TitleBarStyle.normal,
+    );
+    windowManager.waitUntilReadyToShow(windowOptions, () async {
+      await windowManager.setMinimumSize(const Size(400, 600));
+      await windowManager.show();
+      await windowManager.focus();
+    });
+  }
+
   final viewModel = NautaViewModel();
   viewModel.initialize();
   runApp(MecoRootApp(viewModel: viewModel));
+}
+
+class MecoScrollBehavior extends MaterialScrollBehavior {
+  const MecoScrollBehavior();
+
+  @override
+  Set<PointerDeviceKind> get dragDevices => {
+        PointerDeviceKind.touch,
+        PointerDeviceKind.mouse,
+        PointerDeviceKind.trackpad,
+        PointerDeviceKind.stylus,
+      };
+
+  @override
+  Widget buildScrollbar(
+      BuildContext context, Widget child, ScrollableDetails details) {
+    if (isDesktop) {
+      return Scrollbar(
+        controller: details.controller,
+        thumbVisibility: true,
+        child: child,
+      );
+    }
+    return super.buildScrollbar(context, child, details);
+  }
 }
 
 class MecoRootApp extends StatelessWidget {
@@ -40,6 +94,7 @@ class MecoRootApp extends StatelessWidget {
           theme: NautaTheme.lightTheme,
           darkTheme: NautaTheme.darkTheme,
           themeMode: themeMode,
+          scrollBehavior: const MecoScrollBehavior(),
           home: MecoApp(viewModel: viewModel),
         );
       },
@@ -182,43 +237,126 @@ class _MecoAppState extends State<MecoApp> {
     }
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-    final uiState = widget.viewModel.uiState;
-    final accounts = widget.viewModel.accounts ?? const <NautaAccount>[];
+  Map<ShortcutActivator, VoidCallback> get _shortcuts {
+    final isMac = defaultTargetPlatform == TargetPlatform.macOS;
+    return {
+      SingleActivator(LogicalKeyboardKey.digit1, meta: isMac, control: !isMac): () {
+        setState(() {
+          _accountToEdit = null;
+          _currentScreen = _ScreenType.home;
+        });
+      },
+      SingleActivator(LogicalKeyboardKey.digit2, meta: isMac, control: !isMac): () {
+        setState(() {
+          _accountToEdit = null;
+          _currentScreen = _ScreenType.accounts;
+        });
+      },
+      SingleActivator(LogicalKeyboardKey.digit3, meta: isMac, control: !isMac): () {
+        setState(() {
+          _accountToEdit = null;
+          _currentScreen = _ScreenType.network;
+        });
+      },
+      SingleActivator(LogicalKeyboardKey.digit4, meta: isMac, control: !isMac): () {
+        setState(() {
+          _accountToEdit = null;
+          _currentScreen = _ScreenType.settings;
+        });
+      },
+      SingleActivator(LogicalKeyboardKey.keyR, meta: isMac, control: !isMac): () {
+        widget.viewModel.refreshStatus();
+      },
+    };
+  }
 
-    return Scaffold(
+  Widget _buildDrawer(BuildContext context, ColorScheme colorScheme, ThemeData theme) {
+    return NavigationDrawer(
       backgroundColor: colorScheme.surface,
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        title: Text(
-          'Meco',
-          style: TextStyle(
-            fontWeight: FontWeight.bold,
-            color: colorScheme.onSurface,
-          ),
-        ),
-        leading: Builder(
-          builder: (drawerContext) => IconButton(
-            icon: Icon(
-              AppIcons.menu,
-              semanticLabel: 'Menú Principal',
+      children: [
+        const SizedBox(height: 32.0),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 16.0),
+          child: Text(
+            'Meco',
+            style: theme.textTheme.headlineMedium?.copyWith(
+              fontWeight: FontWeight.bold,
+              color: colorScheme.primary,
             ),
-            onPressed: () => Scaffold.of(drawerContext).openDrawer(),
           ),
         ),
-      ),
-      drawer: NavigationDrawer(
-        backgroundColor: colorScheme.surface,
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 4.0),
+          child: ListTile(
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(28.0),
+            ),
+            leading: Icon(
+              AppIcons.accountCircle,
+              color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.5),
+            ),
+            title: const Text('Portal Nauta'),
+            onTap: () {
+              Navigator.of(context).pop();
+              launchUrl(
+                Uri.parse('https://portal.nauta.cu'),
+                mode: LaunchMode.inAppBrowserView,
+              );
+            },
+          ),
+        ),
+        const Spacer(),
+        Divider(color: theme.colorScheme.onSurfaceVariant.withAlpha(20)),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 4.0),
+          child: ListTile(
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(28.0),
+            ),
+            leading: Icon(
+              AppIcons.info,
+              color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.5),
+            ),
+            title: const Text('Acerca de Meco'),
+            onTap: () {
+              Navigator.of(context).pop();
+              _showInfoDialog();
+            },
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 4.0),
+          child: ListTile(
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(28.0),
+            ),
+            leading: Icon(AppIcons.favorite, color: Colors.red),
+            title: const Text('Apoyar'),
+            onTap: () {
+              Navigator.of(context).pop();
+              launchUrl(
+                Uri.parse('https://hivepen.com'),
+                mode: LaunchMode.externalApplication,
+              );
+            },
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildSideRail(BuildContext context, ColorScheme colorScheme, ThemeData theme) {
+    final isAccountsActive = _currentScreen == _ScreenType.accounts || _currentScreen == _ScreenType.accountForm;
+
+    return Container(
+      width: 240,
+      color: colorScheme.surface,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const SizedBox(height: 32.0),
           Padding(
-            padding:
-                const EdgeInsets.symmetric(horizontal: 24.0, vertical: 16.0),
+            padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 16.0),
             child: Text(
               'Meco',
               style: theme.textTheme.headlineMedium?.copyWith(
@@ -227,16 +365,153 @@ class _MecoAppState extends State<MecoApp> {
               ),
             ),
           ),
+          const SizedBox(height: 16.0),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 4.0),
+            padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 4.0),
+            child: ListTile(
+              selected: _currentScreen == _ScreenType.home,
+              selectedTileColor: colorScheme.primaryContainer,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(28.0),
+              ),
+              leading: Icon(
+                AppIcons.home,
+                color: _currentScreen == _ScreenType.home
+                    ? colorScheme.onPrimaryContainer
+                    : colorScheme.onSurfaceVariant,
+              ),
+              title: Text(
+                'Inicio',
+                style: TextStyle(
+                  fontWeight: _currentScreen == _ScreenType.home
+                      ? FontWeight.bold
+                      : FontWeight.normal,
+                  color: _currentScreen == _ScreenType.home
+                      ? colorScheme.onPrimaryContainer
+                      : colorScheme.onSurface,
+                ),
+              ),
+              onTap: () {
+                setState(() {
+                  _accountToEdit = null;
+                  _currentScreen = _ScreenType.home;
+                });
+              },
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 4.0),
+            child: ListTile(
+              selected: isAccountsActive,
+              selectedTileColor: colorScheme.primaryContainer,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(28.0),
+              ),
+              leading: Icon(
+                AppIcons.accounts,
+                color: isAccountsActive
+                    ? colorScheme.onPrimaryContainer
+                    : colorScheme.onSurfaceVariant,
+              ),
+              title: Text(
+                'Cuentas',
+                style: TextStyle(
+                  fontWeight: isAccountsActive
+                      ? FontWeight.bold
+                      : FontWeight.normal,
+                  color: isAccountsActive
+                      ? colorScheme.onPrimaryContainer
+                      : colorScheme.onSurface,
+                ),
+              ),
+              onTap: () {
+                setState(() {
+                  _accountToEdit = null;
+                  _currentScreen = _ScreenType.accounts;
+                });
+              },
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 4.0),
+            child: ListTile(
+              selected: _currentScreen == _ScreenType.network,
+              selectedTileColor: colorScheme.primaryContainer,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(28.0),
+              ),
+              leading: Icon(
+                AppIcons.network,
+                color: _currentScreen == _ScreenType.network
+                    ? colorScheme.onPrimaryContainer
+                    : colorScheme.onSurfaceVariant,
+              ),
+              title: Text(
+                'Red',
+                style: TextStyle(
+                  fontWeight: _currentScreen == _ScreenType.network
+                      ? FontWeight.bold
+                      : FontWeight.normal,
+                  color: _currentScreen == _ScreenType.network
+                      ? colorScheme.onPrimaryContainer
+                      : colorScheme.onSurface,
+                ),
+              ),
+              onTap: () {
+                setState(() {
+                  _accountToEdit = null;
+                  _currentScreen = _ScreenType.network;
+                });
+              },
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 4.0),
+            child: ListTile(
+              selected: _currentScreen == _ScreenType.settings,
+              selectedTileColor: colorScheme.primaryContainer,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(28.0),
+              ),
+              leading: Icon(
+                AppIcons.settings,
+                color: _currentScreen == _ScreenType.settings
+                    ? colorScheme.onPrimaryContainer
+                    : colorScheme.onSurfaceVariant,
+              ),
+              title: Text(
+                'Ajustes',
+                style: TextStyle(
+                  fontWeight: _currentScreen == _ScreenType.settings
+                      ? FontWeight.bold
+                      : FontWeight.normal,
+                  color: _currentScreen == _ScreenType.settings
+                      ? colorScheme.onPrimaryContainer
+                      : colorScheme.onSurface,
+                ),
+              ),
+              onTap: () {
+                setState(() {
+                  _accountToEdit = null;
+                  _currentScreen = _ScreenType.settings;
+                });
+              },
+            ),
+          ),
+          const Spacer(),
+          Divider(color: colorScheme.onSurfaceVariant.withAlpha(20), indent: 16, endIndent: 16),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 4.0),
             child: ListTile(
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(28.0),
               ),
-              leading: Icon(AppIcons.accountCircle, color: theme.colorScheme.onSurfaceVariant.withValues(alpha:0.5)),
+              leading: Icon(
+                AppIcons.accountCircle,
+                color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.5),
+              ),
               title: const Text('Portal Nauta'),
               onTap: () {
-                Navigator.of(context).pop();
                 launchUrl(
                   Uri.parse('https://portal.nauta.cu'),
                   mode: LaunchMode.inAppBrowserView,
@@ -244,24 +519,22 @@ class _MecoAppState extends State<MecoApp> {
               },
             ),
           ),
-          Spacer(),
-          Divider(color: theme.colorScheme.onSurfaceVariant.withAlpha(20),),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 4.0),
+            padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 4.0),
             child: ListTile(
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(28.0),
               ),
-              leading: Icon(AppIcons.info, color: theme.colorScheme.onSurfaceVariant.withValues(alpha:0.5)),
+              leading: Icon(
+                AppIcons.info,
+                color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.5),
+              ),
               title: const Text('Acerca de Meco'),
-              onTap: () {
-                Navigator.of(context).pop();
-                _showInfoDialog();
-              },
+              onTap: _showInfoDialog,
             ),
           ),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 4.0),
+            padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 4.0),
             child: ListTile(
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(28.0),
@@ -269,7 +542,6 @@ class _MecoAppState extends State<MecoApp> {
               leading: Icon(AppIcons.favorite, color: Colors.red),
               title: const Text('Apoyar'),
               onTap: () {
-                Navigator.of(context).pop();
                 launchUrl(
                   Uri.parse('https://hivepen.com'),
                   mode: LaunchMode.externalApplication,
@@ -277,70 +549,249 @@ class _MecoAppState extends State<MecoApp> {
               },
             ),
           ),
+          const SizedBox(height: 16.0),
         ],
       ),
-      bottomNavigationBar: _currentScreen == _ScreenType.accountForm
-          ? null
-          : NavigationBar(
-              backgroundColor: colorScheme.surface,
-              selectedIndex: _selectedNavIndex,
-              onDestinationSelected: (index) {
-                setState(() {
-                  _accountToEdit = null;
-                  switch (index) {
-                    case 0:
-                      _currentScreen = _ScreenType.home;
-                      break;
-                    case 1:
-                      _currentScreen = _ScreenType.accounts;
-                      break;
-                    case 2:
-                      _currentScreen = _ScreenType.network;
-                      break;
-                    case 3:
-                      _currentScreen = _ScreenType.settings;
-                      break;
-                  }
-                });
-              },
-              destinations: [
-                NavigationDestination(
-                  icon: Icon(AppIcons.home, semanticLabel: 'Inicio'),
-                  label: 'Inicio',
-                ),
-                NavigationDestination(
-                  icon: Icon(AppIcons.accounts, semanticLabel: 'Cuentas'),
-                  label: 'Cuentas',
-                ),
-                NavigationDestination(
-                  icon: Icon(AppIcons.network, semanticLabel: 'Red'),
-                  label: 'Red',
-                ),
-                NavigationDestination(
-                  icon: Icon(AppIcons.settings, semanticLabel: 'Ajustes'),
-                  label: 'Ajustes',
-                ),
-              ],
-            ),
-      floatingActionButton: _currentScreen == _ScreenType.accounts
-          ? FloatingActionButton(
-              backgroundColor: colorScheme.primary,
-              elevation: 6.0,
-              onPressed: () {
-                setState(() {
-                  _accountToEdit = null;
-                  _currentScreen = _ScreenType.accountForm;
-                });
-              },
-              child: Icon(
-                AppIcons.add,
-                color: Colors.white,
-                semanticLabel: 'Añadir Cuenta',
-              ),
-            )
-          : null,
-      body: _buildBody(uiState, accounts),
     );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final uiState = widget.viewModel.uiState;
+    final accounts = widget.viewModel.accounts ?? const <NautaAccount>[];
+    final screenWidth = MediaQuery.of(context).size.width;
+    final isExpanded = screenWidth >= kExpandedBreakpoint;
+
+    Widget scaffoldContent;
+
+    if (isExpanded) {
+      scaffoldContent = Scaffold(
+        backgroundColor: colorScheme.surface,
+        floatingActionButton: _currentScreen == _ScreenType.accounts
+            ? FloatingActionButton(
+                backgroundColor: colorScheme.primary,
+                elevation: 6.0,
+                onPressed: () {
+                  setState(() {
+                    _accountToEdit = null;
+                    _currentScreen = _ScreenType.accountForm;
+                  });
+                },
+                child: Icon(
+                  AppIcons.add,
+                  color: Colors.white,
+                  semanticLabel: 'Añadir Cuenta',
+                ),
+              )
+            : null,
+        body: Row(
+          children: [
+            _buildSideRail(context, colorScheme, theme),
+            VerticalDivider(
+              width: 1,
+              thickness: 1,
+              color: colorScheme.onSurfaceVariant.withAlpha(20),
+            ),
+            Expanded(
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 720.0),
+                  child: _buildBody(uiState, accounts),
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    } else {
+      scaffoldContent = Scaffold(
+        backgroundColor: colorScheme.surface,
+        appBar: AppBar(
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          scrolledUnderElevation: 0,
+          title: Text(
+            'Meco',
+            style: TextStyle(
+              fontWeight: FontWeight.bold,
+              color: colorScheme.onSurface,
+            ),
+          ),
+          leading: Builder(
+            builder: (drawerContext) => IconButton(
+              icon: Icon(
+                AppIcons.menu,
+                semanticLabel: 'Menú Principal',
+              ),
+              onPressed: () => Scaffold.of(drawerContext).openDrawer(),
+            ),
+          ),
+        ),
+        drawer: _buildDrawer(context, colorScheme, theme),
+        bottomNavigationBar: _currentScreen == _ScreenType.accountForm
+            ? null
+            : NavigationBar(
+                backgroundColor: colorScheme.surface,
+                selectedIndex: _selectedNavIndex,
+                onDestinationSelected: (index) {
+                  setState(() {
+                    _accountToEdit = null;
+                    switch (index) {
+                      case 0:
+                        _currentScreen = _ScreenType.home;
+                        break;
+                      case 1:
+                        _currentScreen = _ScreenType.accounts;
+                        break;
+                      case 2:
+                        _currentScreen = _ScreenType.network;
+                        break;
+                      case 3:
+                        _currentScreen = _ScreenType.settings;
+                        break;
+                    }
+                  });
+                },
+                destinations: [
+                  NavigationDestination(
+                    icon: Icon(AppIcons.home, semanticLabel: 'Inicio'),
+                    label: 'Inicio',
+                  ),
+                  NavigationDestination(
+                    icon: Icon(AppIcons.accounts, semanticLabel: 'Cuentas'),
+                    label: 'Cuentas',
+                  ),
+                  NavigationDestination(
+                    icon: Icon(AppIcons.network, semanticLabel: 'Red'),
+                    label: 'Red',
+                  ),
+                  NavigationDestination(
+                    icon: Icon(AppIcons.settings, semanticLabel: 'Ajustes'),
+                    label: 'Ajustes',
+                  ),
+                ],
+              ),
+        floatingActionButton: _currentScreen == _ScreenType.accounts
+            ? FloatingActionButton(
+                backgroundColor: colorScheme.primary,
+                elevation: 6.0,
+                onPressed: () {
+                  setState(() {
+                    _accountToEdit = null;
+                    _currentScreen = _ScreenType.accountForm;
+                  });
+                },
+                child: Icon(
+                  AppIcons.add,
+                  color: Colors.white,
+                  semanticLabel: 'Añadir Cuenta',
+                ),
+              )
+            : null,
+        body: _buildBody(uiState, accounts),
+      );
+    }
+
+    Widget appWidget = CallbackShortcuts(
+      bindings: _shortcuts,
+      child: Focus(
+        autofocus: true,
+        child: scaffoldContent,
+      ),
+    );
+
+    if (defaultTargetPlatform == TargetPlatform.macOS) {
+      return PlatformMenuBar(
+        menus: [
+          PlatformMenu(
+            label: 'Meco',
+            menus: [
+              if (PlatformProvidedMenuItem.hasMenu(
+                  PlatformProvidedMenuItemType.about))
+                const PlatformProvidedMenuItem(
+                  type: PlatformProvidedMenuItemType.about,
+                ),
+              PlatformMenuItemGroup(
+                members: [
+                  if (PlatformProvidedMenuItem.hasMenu(
+                      PlatformProvidedMenuItemType.quit))
+                    const PlatformProvidedMenuItem(
+                      type: PlatformProvidedMenuItemType.quit,
+                    ),
+                ],
+              ),
+            ],
+          ),
+          PlatformMenu(
+            label: 'Navegación',
+            menus: [
+              PlatformMenuItem(
+                label: 'Inicio',
+                shortcut: const SingleActivator(
+                    LogicalKeyboardKey.digit1, meta: true),
+                onSelected: () {
+                  setState(() {
+                    _accountToEdit = null;
+                    _currentScreen = _ScreenType.home;
+                  });
+                },
+              ),
+              PlatformMenuItem(
+                label: 'Cuentas',
+                shortcut: const SingleActivator(
+                    LogicalKeyboardKey.digit2, meta: true),
+                onSelected: () {
+                  setState(() {
+                    _accountToEdit = null;
+                    _currentScreen = _ScreenType.accounts;
+                  });
+                },
+              ),
+              PlatformMenuItem(
+                label: 'Red',
+                shortcut: const SingleActivator(
+                    LogicalKeyboardKey.digit3, meta: true),
+                onSelected: () {
+                  setState(() {
+                    _accountToEdit = null;
+                    _currentScreen = _ScreenType.network;
+                  });
+                },
+              ),
+              PlatformMenuItem(
+                label: 'Ajustes',
+                shortcut: const SingleActivator(
+                    LogicalKeyboardKey.digit4, meta: true),
+                onSelected: () {
+                  setState(() {
+                    _accountToEdit = null;
+                    _currentScreen = _ScreenType.settings;
+                  });
+                },
+              ),
+            ],
+          ),
+          PlatformMenu(
+            label: 'Red',
+            menus: [
+              PlatformMenuItem(
+                label: 'Refrescar estado',
+                shortcut: const SingleActivator(
+                    LogicalKeyboardKey.keyR, meta: true),
+                onSelected: () {
+                  widget.viewModel.refreshStatus();
+                },
+              ),
+            ],
+          ),
+        ],
+        child: appWidget,
+      );
+    }
+
+    return appWidget;
   }
 
   Widget _buildBody(UiState uiState, List<NautaAccount> accounts) {

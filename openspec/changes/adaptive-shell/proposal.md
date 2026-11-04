@@ -2,7 +2,7 @@
 
 **ID del Change**: `adaptive-shell`
 **Fase**: 2 — Shell adaptativo
-**Estado**: Propuesto
+**Estado**: Completado
 **Depende de**: `app-icons` (la navegación adaptativa usa sus tokens).
 
 ## 1. Resumen

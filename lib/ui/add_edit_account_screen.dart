@@ -115,26 +115,29 @@ class _AddEditAccountScreenState extends State<AddEditAccountScreen> {
               itemBuilder: (context, index) {
                 final colorValue = availableColors[index];
                 final isSelected = _selectedColor == colorValue;
-                return GestureDetector(
-                  onTap: () {
-                    setState(() {
-                      _selectedColor = colorValue;
-                    });
-                  },
-                  child: Container(
-                    width: 40.0,
-                    height: 40.0,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: Color(colorValue),
-                      border: isSelected
-                          ? Border.all(color: colorScheme.onSurface, width: 3.0)
+                return MouseRegion(
+                  cursor: SystemMouseCursors.click,
+                  child: GestureDetector(
+                    onTap: () {
+                      setState(() {
+                        _selectedColor = colorValue;
+                      });
+                    },
+                    child: Container(
+                      width: 40.0,
+                      height: 40.0,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: Color(colorValue),
+                        border: isSelected
+                            ? Border.all(color: colorScheme.onSurface, width: 3.0)
+                            : null,
+                      ),
+                      alignment: Alignment.center,
+                      child: isSelected
+                          ? Icon(AppIcons.check, color: Colors.white, size: 20.0)
                           : null,
                     ),
-                    alignment: Alignment.center,
-                    child: isSelected
-                        ? Icon(AppIcons.check, color: Colors.white, size: 20.0)
-                        : null,
                   ),
                 );
               },
@@ -163,31 +166,34 @@ class _AddEditAccountScreenState extends State<AddEditAccountScreen> {
               itemBuilder: (context, index) {
                 final iconName = iconOptions[index];
                 final isSelected = _selectedIcon == iconName;
-                return GestureDetector(
-                  onTap: () {
-                    setState(() {
-                      _selectedIcon = iconName;
-                    });
-                  },
-                  child: Container(
-                    width: 48.0,
-                    height: 48.0,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: isSelected
-                          ? colorScheme.primaryContainer
-                          : Colors.transparent,
-                      border: Border.all(
+                return MouseRegion(
+                  cursor: SystemMouseCursors.click,
+                  child: GestureDetector(
+                    onTap: () {
+                      setState(() {
+                        _selectedIcon = iconName;
+                      });
+                    },
+                    child: Container(
+                      width: 48.0,
+                      height: 48.0,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
                         color: isSelected
-                            ? colorScheme.primary
-                            : Colors.grey.shade400,
-                        width: isSelected ? 2.0 : 1.0,
+                            ? colorScheme.primaryContainer
+                            : Colors.transparent,
+                        border: Border.all(
+                          color: isSelected
+                              ? colorScheme.primary
+                              : Colors.grey.shade400,
+                          width: isSelected ? 2.0 : 1.0,
+                        ),
                       ),
-                    ),
-                    alignment: Alignment.center,
-                    child: Icon(
-                      getIconByName(iconName),
-                      color: isSelected ? colorScheme.primary : Colors.grey,
+                      alignment: Alignment.center,
+                      child: Icon(
+                        getIconByName(iconName),
+                        color: isSelected ? colorScheme.primary : Colors.grey,
+                      ),
                     ),
                   ),
                 );

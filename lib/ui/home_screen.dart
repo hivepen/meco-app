@@ -231,30 +231,6 @@ class HomeScreen extends StatelessWidget {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Expanded(
-                    child: SizedBox(
-                      height: 56.0,
-                      child: ElevatedButton(
-                        onPressed: onDisconnect,
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: colorScheme.surface,
-                          foregroundColor: colorScheme.error,
-                          elevation: 2.0,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(24.0),
-                          ),
-                        ),
-                        child: const Text(
-                          'Desconectar',
-                          style: TextStyle(
-                            fontSize: 16.0,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 16.0),
                   SizedBox(
                     width: 56.0,
                     height: 56.0,
@@ -282,6 +258,26 @@ class HomeScreen extends StatelessWidget {
                             ? AppIcons.timerOff
                             : AppIcons.timer,
                         semanticLabel: 'Programar desconexión',
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 16.0),
+                  Expanded(
+                    child: SizedBox(
+                      height: 56.0,
+                      child: ElevatedButton(
+                        onPressed: onDisconnect,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: colorScheme.surface,
+                          foregroundColor: colorScheme.error,
+                        ),
+                        child: const Text(
+                          'Desconectar',
+                          style: TextStyle(
+                            fontSize: 16.0,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
                       ),
                     ),
                   ),

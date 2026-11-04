@@ -51,11 +51,11 @@ capturas de la app nativa original.
 
 ## Toolchain (estado 2026-11-03)
 
-- Local (Mac): wrapper Gradle 9.3.1, AGP 8.11.1, Kotlin 2.2.20,
+- Local (Mac): wrapper Gradle 9.3.1, AGP 9.0.1, Kotlin 2.3.20,
   compileSdk 36, targetSdk 35, minSdk 26, Java 21 (JBR de Android Studio).
-- GitHub (carlosepcc/meco-app): todavía wrapper 8.7, AGP 8.5.2, Kotlin
-  2.0.20, compileSdk 35. Pendiente (acción simple, NO un change): subir el
-  toolchain local con un push, con la aprobación de Carlos para el commit.
+- GitHub (carlosepcc/meco-app): Carlos hace push regularmente y es el
+  único que trabaja en el proyecto; el estado de sincronización no es
+  algo a verificar desde aquí.
 - Avisos pendientes: Flutter pide AGP >= 9.0.1 y KGP >= 2.3.20 (ver change
   `toolchain-agp9`); aviso de NDK (proyecto 27.0.12077973, el plugin `jni`
   pide 28.2.13676358) es solo warning por ahora.

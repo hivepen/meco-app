@@ -50,6 +50,9 @@ class NautaTheme {
     useMaterial3: true,
     brightness: Brightness.light,
     scaffoldBackgroundColor: const Color(0xFFF0F4F8),
+    scrollbarTheme: const ScrollbarThemeData(
+      thumbVisibility: WidgetStatePropertyAll(true),
+    ),
     colorScheme: const ColorScheme.light(
       primary: Color(0xFF5A78FF),
       onPrimary: Colors.white,
@@ -66,6 +69,9 @@ class NautaTheme {
     useMaterial3: true,
     brightness: Brightness.dark,
     scaffoldBackgroundColor: const Color(0xFF1A1C23),
+    scrollbarTheme: const ScrollbarThemeData(
+      thumbVisibility: WidgetStatePropertyAll(true),
+    ),
     colorScheme: const ColorScheme.dark(
       primary: Color(0xFF829FFF),
       onPrimary: Colors.white,

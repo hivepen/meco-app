@@ -24,10 +24,10 @@ class NetworkScreen extends StatelessWidget {
     String statusText;
     switch (uiState.connectionStatus) {
       case ConnectionStatus.international:
-        statusText = 'Conectado (Internacional)';
+        statusText = 'Internacional';
         break;
       case ConnectionStatus.national:
-        statusText = 'Conectado (Nacional)';
+        statusText = 'Nacional';
         break;
       case ConnectionStatus.disconnected:
         statusText = 'Portal Cautivo (Sin Autenticar)';
@@ -36,7 +36,7 @@ class NetworkScreen extends StatelessWidget {
         statusText = 'Sin ADSL o Portal Inaccesible';
         break;
       case ConnectionStatus.noNetwork:
-        statusText = 'Desconectado de la red';
+        statusText = 'Desconectado';
         break;
     }
 
@@ -67,19 +67,18 @@ class NetworkScreen extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Padding(
-            padding: const EdgeInsets.only(top: 16.0, bottom: 32.0),
-            child: Text(
-              'Red y Diagnóstico',
-              style: theme.textTheme.headlineMedium?.copyWith(
-                fontWeight: FontWeight.bold,
-                color: colorScheme.onSurface,
-              ),
-            ),
-          ),
-          Card(
+          // Padding(
+          //   padding: const EdgeInsets.only(top: 6.0, bottom: 32.0),
+          //   child: Text(
+          //     'Red y Diagnóstico',
+          //     style: theme.textTheme.headlineMedium?.copyWith(
+          //       fontWeight: FontWeight.bold,
+          //       color: colorScheme.onSurface,
+          //     ),
+          //   ),
+          // ),
+          Card.filled(
             color: colorScheme.surface,
-            elevation: 2.0,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(24.0),
             ),
@@ -110,16 +109,14 @@ class NetworkScreen extends StatelessWidget {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 24.0),
-                  Divider(color: Colors.grey.withOpacity(0.5)),
-                  const SizedBox(height: 24.0),
-                  Text(
-                    'Estado de Conexión',
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  const SizedBox(height: 16.0),
+                  const SizedBox(height: 64.0),
+                  // Text(
+                  //   'Estado de Conexión',
+                  //   style: theme.textTheme.titleMedium?.copyWith(
+                  //     fontWeight: FontWeight.bold,
+                  //   ),
+                  // ),
+                  // const SizedBox(height: 16.0),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
@@ -143,8 +140,6 @@ class NetworkScreen extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 24.0),
-                  Divider(color: Colors.grey.withOpacity(0.5)),
-                  const SizedBox(height: 24.0),
                   if (uiState.isTestingSpeed) ...[
                     const CircularProgressIndicator(),
                     const Padding(
@@ -155,17 +150,18 @@ class NetworkScreen extends StatelessWidget {
                       ),
                     ),
                   ] else ...[
-                    const Text(
-                      'Velocidad de Internet',
-                      style: TextStyle(color: Colors.grey),
-                    ),
-                    Padding(
+                    if (uiState.speedMbps != null && uiState.speedMbps! > 0)
+                      const Text(
+                        'Velocidad',
+                        style: TextStyle(color: Colors.grey),
+                      ),
+                    if(uiState.speedMbps != null) Padding(
                       padding: const EdgeInsets.symmetric(vertical: 8.0),
                       child: Text(
                         speedText,
                         style: theme.textTheme.headlineLarge?.copyWith(
                           fontWeight: FontWeight.w800,
-                          color: colorScheme.primary,
+                          color: speedText =='Error' ? colorScheme.error : colorScheme.primary,
                         ),
                       ),
                     ),
@@ -180,8 +176,8 @@ class NetworkScreen extends StatelessWidget {
                         ),
                         child: Text(
                           uiState.speedMbps == null
-                              ? 'Probar Velocidad'
-                              : 'Volver a Medir',
+                              ? 'Medir velocidad'
+                              : 'Volver a medir',
                         ),
                       ),
                     ),
