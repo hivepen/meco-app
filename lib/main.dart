@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:window_manager/window_manager.dart';
@@ -21,13 +21,15 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   if (isDesktop) {
     await windowManager.ensureInitialized();
-    const windowOptions = WindowOptions(
-      size: Size(1100, 750),
-      minimumSize: Size(400, 600),
+    final windowOptions = WindowOptions(
+      size: const Size(1100, 750),
+      minimumSize: const Size(400, 600),
       center: true,
       backgroundColor: Colors.transparent,
       skipTaskbar: false,
-      titleBarStyle: TitleBarStyle.normal,
+      titleBarStyle: defaultTargetPlatform == TargetPlatform.macOS
+          ? TitleBarStyle.hidden
+          : TitleBarStyle.normal,
     );
     windowManager.waitUntilReadyToShow(windowOptions, () async {
       await windowManager.setMinimumSize(const Size(400, 600));
@@ -347,6 +349,26 @@ class _MecoAppState extends State<MecoApp> {
 
   Widget _buildSideRail(BuildContext context, ColorScheme colorScheme, ThemeData theme) {
     final isAccountsActive = _currentScreen == _ScreenType.accounts || _currentScreen == _ScreenType.accountForm;
+    final isMac = defaultTargetPlatform == TargetPlatform.macOS;
+
+    final headerWidget = DragToMoveArea(
+      child: Container(
+        width: double.infinity,
+        padding: EdgeInsets.only(
+          left: 24.0,
+          right: 24.0,
+          top: isMac ? 48.0 : 32.0,
+          bottom: 16.0,
+        ),
+        child: Text(
+          'Meco',
+          style: theme.textTheme.headlineMedium?.copyWith(
+            fontWeight: FontWeight.bold,
+            color: colorScheme.primary,
+          ),
+        ),
+      ),
+    );
 
     return Container(
       width: 240,
@@ -354,17 +376,7 @@ class _MecoAppState extends State<MecoApp> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const SizedBox(height: 32.0),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 16.0),
-            child: Text(
-              'Meco',
-              style: theme.textTheme.headlineMedium?.copyWith(
-                fontWeight: FontWeight.bold,
-                color: colorScheme.primary,
-              ),
-            ),
-          ),
+          headerWidget,
           const SizedBox(height: 16.0),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 4.0),

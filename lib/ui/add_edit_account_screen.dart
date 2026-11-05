@@ -1,5 +1,5 @@
 import 'dart:math';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../models/nauta_account.dart';
 import 'app_icons.dart';
 import 'nauta_theme.dart';
@@ -223,7 +223,7 @@ class _AddEditAccountScreenState extends State<AddEditAccountScreen> {
             const SizedBox(width: 8.0),
             Expanded(
               child: DropdownButtonFormField<String>(
-                value: _domain,
+                initialValue: _domain,
                 decoration: InputDecoration(
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(16.0),

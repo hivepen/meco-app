@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../models/nauta_account.dart';
 import '../state/nauta_view_model.dart';
 import 'app_icons.dart';
@@ -271,7 +271,7 @@ class AccountCard extends StatelessWidget {
                 FilledButton(
                   onPressed: onDisconnect,
                   style: FilledButton.styleFrom(
-                    backgroundColor: colorScheme.error.withOpacity(0.2),
+                    backgroundColor: colorScheme.error.withValues(alpha: 0.2),
                     foregroundColor: colorScheme.error,
                     elevation: 0.0,
                     padding: const EdgeInsets.symmetric(horizontal: 16.0),

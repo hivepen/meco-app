@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../models/nauta_account.dart';
 import '../state/nauta_view_model.dart';
 import 'app_icons.dart';
@@ -220,7 +220,7 @@ class HomeScreen extends StatelessWidget {
                 textAlign: TextAlign.center,
                 style: theme.textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.bold,
-                  color: Colors.grey.withOpacity(0.5),
+                  color: Colors.grey.withValues(alpha: 0.5),
                 ),
               ),
             ),
@@ -286,7 +286,7 @@ class HomeScreen extends StatelessWidget {
               child: Text(
                 'Toca una cuenta para iniciar la sesión',
                 style: theme.textTheme.labelLarge?.copyWith(
-                  color: Colors.grey.withOpacity(0.6),
+                  color: Colors.grey.withValues(alpha: 0.6),
                 ),
               ),
             ),

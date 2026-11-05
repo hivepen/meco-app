@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../state/nauta_view_model.dart';
 import 'app_icons.dart';
 
@@ -109,32 +109,34 @@ class SettingsScreen extends StatelessWidget {
           ),
           child: Padding(
             padding: const EdgeInsets.all(16.0),
-            child: Column(
-              children: List.generate(themeOptions.length, (index) {
-                final title = themeOptions[index];
-                return InkWell(
-                  onTap: () => onThemeModeChanged(index),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 4.0),
-                    child: Row(
-                      children: [
-                        Radio<int>(
-                          value: index,
-                          groupValue: uiState.themeMode,
-                          onChanged: (val) {
-                            if (val != null) onThemeModeChanged(val);
-                          },
-                        ),
-                        const SizedBox(width: 8.0),
-                        Text(
-                          title,
-                          style: theme.textTheme.bodyLarge,
-                        ),
-                      ],
+            child: RadioGroup<int>(
+              groupValue: uiState.themeMode,
+              onChanged: (val) {
+                if (val != null) onThemeModeChanged(val);
+              },
+              child: Column(
+                children: List.generate(themeOptions.length, (index) {
+                  final title = themeOptions[index];
+                  return InkWell(
+                    onTap: () => onThemeModeChanged(index),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 4.0),
+                      child: Row(
+                        children: [
+                          Radio<int>(
+                            value: index,
+                          ),
+                          const SizedBox(width: 8.0),
+                          Text(
+                            title,
+                            style: theme.textTheme.bodyLarge,
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                );
-              }),
+                  );
+                }),
+              ),
             ),
           ),
         ),
