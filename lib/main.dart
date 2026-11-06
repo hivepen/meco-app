@@ -8,6 +8,7 @@ import 'desktop/desktop_tray_service.dart';
 import 'models/nauta_account.dart';
 import 'state/nauta_view_model.dart';
 import 'ui/accounts_screen.dart';
+import 'ui/adaptive/meco_nav_destination.dart';
 import 'ui/add_edit_account_screen.dart';
 import 'ui/app_icons.dart';
 import 'ui/home_screen.dart';
@@ -225,18 +226,48 @@ class _MecoAppState extends State<MecoApp> {
   }
 
   int get _selectedNavIndex {
-    switch (_currentScreen) {
-      case _ScreenType.home:
-        return 0;
-      case _ScreenType.accounts:
-        return 1;
-      case _ScreenType.network:
-        return 2;
-      case _ScreenType.settings:
-        return 3;
-      case _ScreenType.accountForm:
-        return 0;
+    final activeId = switch (_currentScreen) {
+      _ScreenType.home => NavDestinationId.home,
+      _ScreenType.accounts => NavDestinationId.accounts,
+      _ScreenType.network => NavDestinationId.network,
+      _ScreenType.settings => NavDestinationId.settings,
+      _ScreenType.accountForm => NavDestinationId.accounts,
+    };
+    return MecoNavDestination.destinations.indexWhere((d) => d.id == activeId);
+  }
+
+  bool _isDestinationActive(NavDestinationId id) {
+    switch (id) {
+      case NavDestinationId.home:
+        return _currentScreen == _ScreenType.home;
+      case NavDestinationId.accounts:
+        return _currentScreen == _ScreenType.accounts ||
+            _currentScreen == _ScreenType.accountForm;
+      case NavDestinationId.network:
+        return _currentScreen == _ScreenType.network;
+      case NavDestinationId.settings:
+        return _currentScreen == _ScreenType.settings;
     }
+  }
+
+  void _onDestinationSelected(NavDestinationId id) {
+    setState(() {
+      _accountToEdit = null;
+      switch (id) {
+        case NavDestinationId.home:
+          _currentScreen = _ScreenType.home;
+          break;
+        case NavDestinationId.accounts:
+          _currentScreen = _ScreenType.accounts;
+          break;
+        case NavDestinationId.network:
+          _currentScreen = _ScreenType.network;
+          break;
+        case NavDestinationId.settings:
+          _currentScreen = _ScreenType.settings;
+          break;
+      }
+    });
   }
 
   Map<ShortcutActivator, VoidCallback> get _shortcuts {
@@ -287,6 +318,40 @@ class _MecoAppState extends State<MecoApp> {
             ),
           ),
         ),
+        ...MecoNavDestination.destinations.map((dest) {
+          final isSelected = _isDestinationActive(dest.id);
+          return Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 4.0),
+            child: ListTile(
+              selected: isSelected,
+              selectedTileColor: colorScheme.primaryContainer,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(28.0),
+              ),
+              leading: Icon(
+                dest.iconToken,
+                color: isSelected
+                    ? colorScheme.onPrimaryContainer
+                    : colorScheme.onSurfaceVariant,
+              ),
+              title: Text(
+                dest.labelKey,
+                style: TextStyle(
+                  fontWeight: isSelected
+                      ? FontWeight.bold
+                      : FontWeight.normal,
+                  color: isSelected
+                      ? colorScheme.onPrimaryContainer
+                      : colorScheme.onSurface,
+                ),
+              ),
+              onTap: () {
+                Navigator.of(context).pop();
+                _onDestinationSelected(dest.id);
+              },
+            ),
+          );
+        }),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 4.0),
           child: ListTile(
@@ -348,7 +413,6 @@ class _MecoAppState extends State<MecoApp> {
   }
 
   Widget _buildSideRail(BuildContext context, ColorScheme colorScheme, ThemeData theme) {
-    final isAccountsActive = _currentScreen == _ScreenType.accounts || _currentScreen == _ScreenType.accountForm;
     final isMac = defaultTargetPlatform == TargetPlatform.macOS;
 
     final headerWidget = DragToMoveArea(
@@ -378,138 +442,37 @@ class _MecoAppState extends State<MecoApp> {
         children: [
           headerWidget,
           const SizedBox(height: 16.0),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 4.0),
-            child: ListTile(
-              selected: _currentScreen == _ScreenType.home,
-              selectedTileColor: colorScheme.primaryContainer,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(28.0),
-              ),
-              leading: Icon(
-                AppIcons.home,
-                color: _currentScreen == _ScreenType.home
-                    ? colorScheme.onPrimaryContainer
-                    : colorScheme.onSurfaceVariant,
-              ),
-              title: Text(
-                'Inicio',
-                style: TextStyle(
-                  fontWeight: _currentScreen == _ScreenType.home
-                      ? FontWeight.bold
-                      : FontWeight.normal,
-                  color: _currentScreen == _ScreenType.home
-                      ? colorScheme.onPrimaryContainer
-                      : colorScheme.onSurface,
+          ...MecoNavDestination.destinations.map((dest) {
+            final isSelected = _isDestinationActive(dest.id);
+            return Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 4.0),
+              child: ListTile(
+                selected: isSelected,
+                selectedTileColor: colorScheme.primaryContainer,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(28.0),
                 ),
-              ),
-              onTap: () {
-                setState(() {
-                  _accountToEdit = null;
-                  _currentScreen = _ScreenType.home;
-                });
-              },
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 4.0),
-            child: ListTile(
-              selected: isAccountsActive,
-              selectedTileColor: colorScheme.primaryContainer,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(28.0),
-              ),
-              leading: Icon(
-                AppIcons.accounts,
-                color: isAccountsActive
-                    ? colorScheme.onPrimaryContainer
-                    : colorScheme.onSurfaceVariant,
-              ),
-              title: Text(
-                'Cuentas',
-                style: TextStyle(
-                  fontWeight: isAccountsActive
-                      ? FontWeight.bold
-                      : FontWeight.normal,
-                  color: isAccountsActive
+                leading: Icon(
+                  dest.iconToken,
+                  color: isSelected
                       ? colorScheme.onPrimaryContainer
-                      : colorScheme.onSurface,
+                      : colorScheme.onSurfaceVariant,
                 ),
-              ),
-              onTap: () {
-                setState(() {
-                  _accountToEdit = null;
-                  _currentScreen = _ScreenType.accounts;
-                });
-              },
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 4.0),
-            child: ListTile(
-              selected: _currentScreen == _ScreenType.network,
-              selectedTileColor: colorScheme.primaryContainer,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(28.0),
-              ),
-              leading: Icon(
-                AppIcons.network,
-                color: _currentScreen == _ScreenType.network
-                    ? colorScheme.onPrimaryContainer
-                    : colorScheme.onSurfaceVariant,
-              ),
-              title: Text(
-                'Red',
-                style: TextStyle(
-                  fontWeight: _currentScreen == _ScreenType.network
-                      ? FontWeight.bold
-                      : FontWeight.normal,
-                  color: _currentScreen == _ScreenType.network
-                      ? colorScheme.onPrimaryContainer
-                      : colorScheme.onSurface,
+                title: Text(
+                  dest.labelKey,
+                  style: TextStyle(
+                    fontWeight: isSelected
+                        ? FontWeight.bold
+                        : FontWeight.normal,
+                    color: isSelected
+                        ? colorScheme.onPrimaryContainer
+                        : colorScheme.onSurface,
+                  ),
                 ),
+                onTap: () => _onDestinationSelected(dest.id),
               ),
-              onTap: () {
-                setState(() {
-                  _accountToEdit = null;
-                  _currentScreen = _ScreenType.network;
-                });
-              },
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 4.0),
-            child: ListTile(
-              selected: _currentScreen == _ScreenType.settings,
-              selectedTileColor: colorScheme.primaryContainer,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(28.0),
-              ),
-              leading: Icon(
-                AppIcons.settings,
-                color: _currentScreen == _ScreenType.settings
-                    ? colorScheme.onPrimaryContainer
-                    : colorScheme.onSurfaceVariant,
-              ),
-              title: Text(
-                'Ajustes',
-                style: TextStyle(
-                  fontWeight: _currentScreen == _ScreenType.settings
-                      ? FontWeight.bold
-                      : FontWeight.normal,
-                  color: _currentScreen == _ScreenType.settings
-                      ? colorScheme.onPrimaryContainer
-                      : colorScheme.onSurface,
-                ),
-              ),
-              onTap: () {
-                setState(() {
-                  _accountToEdit = null;
-                  _currentScreen = _ScreenType.settings;
-                });
-              },
-            ),
-          ),
+            );
+          }),
           const Spacer(),
           Divider(color: colorScheme.onSurfaceVariant.withAlpha(20), indent: 16, endIndent: 16),
           Padding(
@@ -648,42 +611,15 @@ class _MecoAppState extends State<MecoApp> {
                 backgroundColor: colorScheme.surface,
                 selectedIndex: _selectedNavIndex,
                 onDestinationSelected: (index) {
-                  setState(() {
-                    _accountToEdit = null;
-                    switch (index) {
-                      case 0:
-                        _currentScreen = _ScreenType.home;
-                        break;
-                      case 1:
-                        _currentScreen = _ScreenType.accounts;
-                        break;
-                      case 2:
-                        _currentScreen = _ScreenType.network;
-                        break;
-                      case 3:
-                        _currentScreen = _ScreenType.settings;
-                        break;
-                    }
-                  });
+                  final destination = MecoNavDestination.destinations[index];
+                  _onDestinationSelected(destination.id);
                 },
-                destinations: [
-                  NavigationDestination(
-                    icon: Icon(AppIcons.home, semanticLabel: 'Inicio'),
-                    label: 'Inicio',
-                  ),
-                  NavigationDestination(
-                    icon: Icon(AppIcons.accounts, semanticLabel: 'Cuentas'),
-                    label: 'Cuentas',
-                  ),
-                  NavigationDestination(
-                    icon: Icon(AppIcons.network, semanticLabel: 'Red'),
-                    label: 'Red',
-                  ),
-                  NavigationDestination(
-                    icon: Icon(AppIcons.settings, semanticLabel: 'Ajustes'),
-                    label: 'Ajustes',
-                  ),
-                ],
+                destinations: MecoNavDestination.destinations.map((dest) {
+                  return NavigationDestination(
+                    icon: Icon(dest.iconToken, semanticLabel: dest.labelKey),
+                    label: dest.labelKey,
+                  );
+                }).toList(),
               ),
         floatingActionButton: _currentScreen == _ScreenType.accounts
             ? FloatingActionButton(
