@@ -572,7 +572,11 @@ class _MecoAppState extends State<MecoApp> {
             Expanded(
               child: Center(
                 child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 720.0),
+                  constraints: BoxConstraints(
+                    maxWidth: _currentScreen == _ScreenType.settings
+                        ? double.infinity
+                        : 720.0,
+                  ),
                   child: _buildBody(uiState, accounts),
                 ),
               ),
@@ -581,26 +585,35 @@ class _MecoAppState extends State<MecoApp> {
         ),
       );
     } else {
+      final isMac = defaultTargetPlatform == TargetPlatform.macOS;
       scaffoldContent = Scaffold(
         backgroundColor: colorScheme.surface,
-        appBar: AppBar(
-          backgroundColor: Colors.transparent,
-          elevation: 0,
-          scrolledUnderElevation: 0,
-          title: Text(
-            'Meco',
-            style: TextStyle(
-              fontWeight: FontWeight.bold,
-              color: colorScheme.onSurface,
-            ),
+        appBar: PreferredSize(
+          preferredSize: Size.fromHeight(
+            isMac ? (kToolbarHeight + 28.0) : kToolbarHeight,
           ),
-          leading: Builder(
-            builder: (drawerContext) => IconButton(
-              icon: Icon(
-                AppIcons.menu,
-                semanticLabel: 'Menú Principal',
+          child: Padding(
+            padding: EdgeInsets.only(top: isMac ? 28.0 : 0.0),
+            child: AppBar(
+              backgroundColor: Colors.transparent,
+              elevation: 0,
+              scrolledUnderElevation: 0,
+              title: Text(
+                'Meco',
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  color: colorScheme.onSurface,
+                ),
               ),
-              onPressed: () => Scaffold.of(drawerContext).openDrawer(),
+              leading: Builder(
+                builder: (drawerContext) => IconButton(
+                  icon: Icon(
+                    AppIcons.menu,
+                    semanticLabel: 'Menú Principal',
+                  ),
+                  onPressed: () => Scaffold.of(drawerContext).openDrawer(),
+                ),
+              ),
             ),
           ),
         ),

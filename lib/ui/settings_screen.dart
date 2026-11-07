@@ -1,6 +1,9 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:settings_ui/settings_ui.dart';
 import '../state/nauta_view_model.dart';
+import 'adaptive/meco_dialog.dart';
 import 'app_icons.dart';
+import 'settings/settings_registry.dart';
 
 class SettingsScreen extends StatelessWidget {
   final UiState uiState;
@@ -16,232 +19,293 @@ class SettingsScreen extends StatelessWidget {
     required this.onRatesChanged,
   });
 
+  void _showThemeDialog(BuildContext context) {
+    const options = ['Sistema', 'Claro', 'Oscuro'];
+    showMecoDialog(
+      context: context,
+      title: const Text('Seleccionar Tema'),
+      icon: Icon(AppIcons.settings, size: 48),
+      content: Builder(
+        builder: (dialogContext) {
+          return RadioGroup<int>(
+            groupValue: uiState.themeMode,
+            onChanged: (val) {
+              if (val != null) {
+                onThemeModeChanged(val);
+                if (dialogContext.mounted) {
+                  Navigator.of(dialogContext).pop();
+                }
+              }
+            },
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: List.generate(options.length, (index) {
+                return ListTile(
+                  title: Text(options[index]),
+                  leading: Radio<int>(
+                    value: index,
+                  ),
+                  onTap: () {
+                    onThemeModeChanged(index);
+                    if (dialogContext.mounted) {
+                      Navigator.of(dialogContext).pop();
+                    }
+                  },
+                );
+              }),
+            ),
+          );
+        },
+      ),
+      actions: [
+        TextButton(
+          onPressed: null,
+          child: const Text('Cancelar'),
+        ),
+      ],
+    );
+  }
+
   void _showRatesDialog(BuildContext context) {
     final intController =
         TextEditingController(text: uiState.rateInternational.toString());
     final natController =
         TextEditingController(text: uiState.rateNational.toString());
 
-    showDialog(
+    showMecoDialog(
       context: context,
-      builder: (dialogContext) {
-        return AlertDialog(
-          title: const Text('Configurar Tarifas'),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextField(
-                controller: intController,
-                keyboardType:
-                    const TextInputType.numberWithOptions(decimal: true),
-                decoration: const InputDecoration(
-                  labelText: 'Internacional (CUP/h)',
-                  border: OutlineInputBorder(),
-                ),
-              ),
-              const SizedBox(height: 8.0),
-              TextField(
-                controller: natController,
-                keyboardType:
-                    const TextInputType.numberWithOptions(decimal: true),
-                decoration: const InputDecoration(
-                  labelText: 'Nacional (CUP/h)',
-                  border: OutlineInputBorder(),
-                ),
-              ),
-            ],
+      title: const Text('Configurar Tarifas'),
+      icon: Icon(AppIcons.edit, size: 48),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          TextField(
+            controller: intController,
+            keyboardType:
+                const TextInputType.numberWithOptions(decimal: true),
+            decoration: const InputDecoration(
+              labelText: 'Internacional (CUP/h)',
+              border: OutlineInputBorder(),
+            ),
           ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(),
-              child: const Text('Cancelar'),
+          const SizedBox(height: 8.0),
+          TextField(
+            controller: natController,
+            keyboardType:
+                const TextInputType.numberWithOptions(decimal: true),
+            decoration: const InputDecoration(
+              labelText: 'Nacional (CUP/h)',
+              border: OutlineInputBorder(),
             ),
-            TextButton(
-              onPressed: () {
-                final intl = double.tryParse(intController.text.trim()) ??
-                    uiState.rateInternational;
-                final natl = double.tryParse(natController.text.trim()) ??
-                    uiState.rateNational;
-                onRatesChanged(intl, natl);
-                Navigator.of(dialogContext).pop();
-              },
-              child: const Text('Guardar'),
-            ),
-          ],
-        );
-      },
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: null,
+          child: const Text('Cancelar'),
+        ),
+        TextButton(
+          onPressed: () {
+            final intl = double.tryParse(intController.text.trim()) ??
+                uiState.rateInternational;
+            final natl = double.tryParse(natController.text.trim()) ??
+                uiState.rateNational;
+            onRatesChanged(intl, natl);
+          },
+          child: const Text('Guardar'),
+        ),
+      ],
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-    const themeOptions = ['Sistema', 'Claro', 'Oscuro'];
+    final width = MediaQuery.sizeOf(context).width;
+    final isExpanded = width >= 720.0;
 
-    return ListView(
-      padding: const EdgeInsets.all(24.0),
-      children: [
-        Padding(
-          padding: const EdgeInsets.only(top: 16.0, bottom: 32.0),
-          child: Text(
-            'Ajustes',
-            style: theme.textTheme.headlineMedium?.copyWith(
-              fontWeight: FontWeight.bold,
-              color: colorScheme.onSurface,
-            ),
-          ),
-        ),
-
-        // Theme Settings
-        Padding(
-          padding: const EdgeInsets.only(bottom: 8.0, left: 16.0),
-          child: Text(
-            'Apariencia',
-            style: theme.textTheme.labelLarge?.copyWith(
-              color: colorScheme.primary,
-            ),
-          ),
-        ),
-        Card.filled(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(24.0),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.all(16.0),
-            child: RadioGroup<int>(
-              groupValue: uiState.themeMode,
-              onChanged: (val) {
-                if (val != null) onThemeModeChanged(val);
-              },
-              child: Column(
-                children: List.generate(themeOptions.length, (index) {
-                  final title = themeOptions[index];
-                  return InkWell(
-                    onTap: () => onThemeModeChanged(index),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 4.0),
-                      child: Row(
-                        children: [
-                          Radio<int>(
-                            value: index,
+    if (isExpanded) {
+      return SettingsSplitView(
+        title: const Text('Ajustes'),
+        layout: SettingsSplitLayout.split,
+        initialDestinationId: SettingsRegistry.themeMode.sectionId,
+        sections: [
+          SettingsSection(
+            title: const Text('Apariencia'),
+            tiles: [
+              SettingsTile.navigation(
+                leading: Icon(SettingsRegistry.themeMode.iconToken),
+                title: Text(SettingsRegistry.themeMode.titleKey),
+                value: Text(
+                  SettingsRegistry.themeMode.valueFormatter!(uiState.themeMode),
+                ),
+                destination: SettingsDestination(
+                  id: SettingsRegistry.themeMode.sectionId,
+                  title: const Text('Apariencia'),
+                  builder: (context) => SettingsList(
+                    sections: [
+                      SettingsSection(
+                        title: const Text('Tema de la aplicación'),
+                        tiles: [
+                          SettingsTile(
+                            title: const Text('Sistema'),
+                            trailing: uiState.themeMode == 0
+                                ? Icon(AppIcons.check)
+                                : null,
+                            onPressed: (_) => onThemeModeChanged(0),
                           ),
-                          const SizedBox(width: 8.0),
-                          Text(
-                            title,
-                            style: theme.textTheme.bodyLarge,
+                          SettingsTile(
+                            title: const Text('Claro'),
+                            trailing: uiState.themeMode == 1
+                                ? Icon(AppIcons.check)
+                                : null,
+                            onPressed: (_) => onThemeModeChanged(1),
+                          ),
+                          SettingsTile(
+                            title: const Text('Oscuro'),
+                            trailing: uiState.themeMode == 2
+                                ? Icon(AppIcons.check)
+                                : null,
+                            onPressed: (_) => onThemeModeChanged(2),
                           ),
                         ],
                       ),
-                    ),
-                  );
-                }),
-              ),
-            ),
-          ),
-        ),
-
-        const SizedBox(height: 24.0),
-
-        // Tariff Settings
-        Padding(
-          padding: const EdgeInsets.only(bottom: 8.0, left: 16.0),
-          child: Text(
-            'Tarifas (CUP / Hora)',
-            style: theme.textTheme.labelLarge?.copyWith(
-              color: colorScheme.primary,
-            ),
-          ),
-        ),
-        Card.filled(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(24.0),
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            onTap: () => _showRatesDialog(context),
-            child: Padding(
-              padding: const EdgeInsets.all(20.0),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Internacional: ${uiState.rateInternational} CUP',
-                        style: theme.textTheme.bodyLarge,
-                      ),
-                      Text(
-                        'Nacional: ${uiState.rateNational} CUP',
-                        style: theme.textTheme.bodyLarge
-                      ),
                     ],
                   ),
-                  Icon(
-                    AppIcons.edit,
-                    color: Colors.grey,
-                    semanticLabel: 'Editar Tarifas',
-                  ),
-                ],
+                ),
               ),
-            ),
+            ],
           ),
-        ),
-
-        const SizedBox(height: 24.0),
-
-        // Developer Mode
-        Padding(
-          padding: const EdgeInsets.only(bottom: 8.0, left: 16.0),
-          child: Text(
-            'Avanzado',
-            style: theme.textTheme.labelLarge?.copyWith(
-              color: colorScheme.primary,
-            ),
-          ),
-        ),
-        Card.filled(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(24.0),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.all(20.0),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Modo Desarrollador',
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.only(top: 4.0),
-                        child: Text(
-                          'Muestra información sensible al conectar.',
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            color: Colors.grey,
+          SettingsSection(
+            title: const Text('Tarifas (CUP / Hora)'),
+            tiles: [
+              SettingsTile.navigation(
+                leading: Icon(SettingsRegistry.rateInternational.iconToken),
+                title: const Text('Tarifas'),
+                value: Text(
+                  '${uiState.rateInternational} / ${uiState.rateNational} CUP',
+                ),
+                destination: SettingsDestination(
+                  id: SettingsRegistry.rateInternational.sectionId,
+                  title: const Text('Tarifas (CUP / Hora)'),
+                  builder: (context) => SettingsList(
+                    sections: [
+                      SettingsSection(
+                        title: const Text('Tarifas Configuradas'),
+                        tiles: [
+                          SettingsTile(
+                            title: Text(
+                              SettingsRegistry.rateInternational.titleKey,
+                            ),
+                            value: Text(
+                              SettingsRegistry.rateInternational
+                                  .valueFormatter!(uiState.rateInternational),
+                            ),
+                            onPressed: (_) => _showRatesDialog(context),
                           ),
-                        ),
+                          SettingsTile(
+                            title: Text(
+                              SettingsRegistry.rateNational.titleKey,
+                            ),
+                            value: Text(
+                              SettingsRegistry.rateNational
+                                  .valueFormatter!(uiState.rateNational),
+                            ),
+                            onPressed: (_) => _showRatesDialog(context),
+                          ),
+                          SettingsTile(
+                            leading: Icon(AppIcons.edit),
+                            title: const Text('Editar Tarifas'),
+                            onPressed: (_) => _showRatesDialog(context),
+                          ),
+                        ],
                       ),
                     ],
                   ),
                 ),
-                Padding(
-                  padding: const EdgeInsets.only(left: 16.0),
-                  child: Switch(
-                    value: uiState.isDeveloperModeEnabled,
-                    onChanged: onDeveloperModeChanged,
+              ),
+            ],
+          ),
+          SettingsSection(
+            title: const Text('Avanzado'),
+            tiles: [
+              SettingsTile.navigation(
+                leading: Icon(SettingsRegistry.devMode.iconToken),
+                title: Text(SettingsRegistry.devMode.titleKey),
+                value: Text(
+                  uiState.isDeveloperModeEnabled ? 'Activado' : 'Desactivado',
+                ),
+                destination: SettingsDestination(
+                  id: SettingsRegistry.devMode.sectionId,
+                  title: const Text('Avanzado'),
+                  builder: (context) => SettingsList(
+                    sections: [
+                      SettingsSection(
+                        title: const Text('Opciones Desarrollador'),
+                        tiles: [
+                          SettingsTile.switchTile(
+                            leading: Icon(SettingsRegistry.devMode.iconToken),
+                            title: Text(SettingsRegistry.devMode.titleKey),
+                            description: Text(
+                              SettingsRegistry.devMode.subtitleKey!,
+                            ),
+                            initialValue: uiState.isDeveloperModeEnabled,
+                            onToggle: onDeveloperModeChanged,
+                          ),
+                        ],
+                      ),
+                    ],
                   ),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
+        ],
+      );
+    }
+
+    return SettingsList(
+      sections: [
+        SettingsSection(
+          title: const Text('Apariencia'),
+          tiles: [
+            SettingsTile(
+              leading: Icon(SettingsRegistry.themeMode.iconToken),
+              title: Text(SettingsRegistry.themeMode.titleKey),
+              value: Text(
+                SettingsRegistry.themeMode.valueFormatter!(uiState.themeMode),
+              ),
+              onPressed: (context) => _showThemeDialog(context),
+            ),
+          ],
+        ),
+        SettingsSection(
+          title: const Text('Tarifas (CUP / Hora)'),
+          tiles: [
+            SettingsTile(
+              leading: Icon(SettingsRegistry.rateInternational.iconToken),
+              title: const Text('Tarifas'),
+              value: Text(
+                '${uiState.rateInternational} / ${uiState.rateNational} CUP',
+              ),
+              description: Text(
+                'Internacional: ${uiState.rateInternational} CUP | Nacional: ${uiState.rateNational} CUP',
+              ),
+              onPressed: (context) => _showRatesDialog(context),
+            ),
+          ],
+        ),
+        SettingsSection(
+          title: const Text('Avanzado'),
+          tiles: [
+            SettingsTile.switchTile(
+              leading: Icon(SettingsRegistry.devMode.iconToken),
+              title: Text(SettingsRegistry.devMode.titleKey),
+              description: Text(SettingsRegistry.devMode.subtitleKey!),
+              initialValue: uiState.isDeveloperModeEnabled,
+              onToggle: onDeveloperModeChanged,
+            ),
+          ],
         ),
       ],
     );

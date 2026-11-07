@@ -1,7 +1,7 @@
 # Tasks Checklist: macOS Native Shell (`macos-native-shell`)
 
 **ID del Change**: `macos-native-shell`  
-**Estado**: En progreso (Fase 1 completada)
+**Estado**: En progreso (Fase 2 completada)
 
 ## Tareas de Implementación
 
@@ -12,8 +12,8 @@
   - [x] Crear `lib/ui/adaptive/meco_sheet.dart` (`showMecoSheet`).
   - [x] Refactorizar `lib/main.dart` para consumir `MecoNavDestination.destinations` en el riel lateral, `NavigationBar` y drawer.
 
-- [ ] **Fase 2: Registro de Ajustes y Pantalla de Ajustes Responsiva**
-  - [ ] Implementar `SettingSpec` y refactorizar `SettingsScreen` con `settings_ui` v4 (`SettingsList` en móvil, `SettingsSplitView` en escritorio).
+- [x] **Fase 2: Registro de Ajustes y Pantalla de Ajustes Responsiva**
+  - [x] Implementar `SettingSpec` y refactorizar `SettingsScreen` con `settings_ui` v4 (`SettingsList` en móvil, `SettingsSplitView` en escritorio).
 
 - [ ] **Fase 3: Shell macOS Nativo de Cristal**
   - [ ] Configurar `window_manager` con `titleBarStyle: TitleBarStyle.hidden` y barra lateral en panel de cristal (`BackdropFilter`) con `DragToMoveArea` para arrastre de ventana.
