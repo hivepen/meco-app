@@ -77,6 +77,10 @@ class NautaTheme {
       useMaterial3: true,
       brightness: Brightness.light,
       colorScheme: colorScheme,
+      fontFamily: isMac ? '.AppleSystemUIFont' : null,
+      fontFamilyFallback: isMac
+          ? const ['.AppleSystemUIFont', 'SF Pro Text', 'SF Pro', 'San Francisco']
+          : null,
       scrollbarTheme: const ScrollbarThemeData(
         thumbVisibility: WidgetStatePropertyAll(true),
       ),
@@ -113,6 +117,10 @@ class NautaTheme {
       useMaterial3: true,
       brightness: Brightness.dark,
       colorScheme: colorScheme,
+      fontFamily: isMac ? '.AppleSystemUIFont' : null,
+      fontFamilyFallback: isMac
+          ? const ['.AppleSystemUIFont', 'SF Pro Text', 'SF Pro', 'San Francisco']
+          : null,
       scrollbarTheme: const ScrollbarThemeData(
         thumbVisibility: WidgetStatePropertyAll(true),
       ),

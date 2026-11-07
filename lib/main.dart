@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -46,7 +47,15 @@ void main() async {
     await DesktopTrayService.instance.initialize(viewModel);
   }
 
-  runApp(MecoRootApp(viewModel: viewModel));
+  await LiquidGlassWidgets.initialize();
+
+  runApp(
+    LiquidGlassWidgets.wrap(
+      brightnessResolver: Theme.maybeBrightnessOf,
+      adaptiveQuality: true,
+      child: MecoRootApp(viewModel: viewModel),
+    ),
+  );
 }
 
 class MecoScrollBehavior extends MaterialScrollBehavior {
@@ -419,20 +428,201 @@ class _MecoAppState extends State<MecoApp> {
       child: Container(
         width: double.infinity,
         padding: EdgeInsets.only(
-          left: 24.0,
-          right: 24.0,
+          left: isMac ? 20.0 : 24.0,
+          right: 20.0,
           top: isMac ? 48.0 : 32.0,
-          bottom: 16.0,
+          bottom: 12.0,
         ),
         child: Text(
           'Meco',
-          style: theme.textTheme.headlineMedium?.copyWith(
+          style: (isMac
+                  ? theme.textTheme.titleLarge?.copyWith(fontSize: 20.0)
+                  : theme.textTheme.headlineMedium)
+              ?.copyWith(
             fontWeight: FontWeight.bold,
-            color: colorScheme.primary,
+            color: isMac ? colorScheme.onSurface : colorScheme.primary,
           ),
         ),
       ),
     );
+
+    if (isMac) {
+      final railContent = Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          headerWidget,
+          const SizedBox(height: 8.0),
+          ...MecoNavDestination.destinations.map((dest) {
+            final isSelected = _isDestinationActive(dest.id);
+            return Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 2.0),
+              child: Material(
+                color: Colors.transparent,
+                borderRadius: BorderRadius.circular(8.0),
+                clipBehavior: Clip.antiAlias,
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(8.0),
+                  onTap: () => _onDestinationSelected(dest.id),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 7.0),
+                    decoration: BoxDecoration(
+                      color: isSelected ? colorScheme.primary : Colors.transparent,
+                      borderRadius: BorderRadius.circular(8.0),
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(
+                          dest.iconToken,
+                          size: 18.0,
+                          color: isSelected
+                              ? colorScheme.onPrimary
+                              : colorScheme.onSurfaceVariant,
+                        ),
+                        const SizedBox(width: 10.0),
+                        Text(
+                          dest.labelKey,
+                          style: TextStyle(
+                            fontSize: 13.5,
+                            fontWeight: isSelected
+                                ? FontWeight.w600
+                                : FontWeight.normal,
+                            color: isSelected
+                                ? colorScheme.onPrimary
+                                : colorScheme.onSurface,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            );
+          }),
+          const Spacer(),
+          Divider(
+            color: colorScheme.onSurfaceVariant.withAlpha(20),
+            indent: 14,
+            endIndent: 14,
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 2.0),
+            child: Material(
+              color: Colors.transparent,
+              borderRadius: BorderRadius.circular(8.0),
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                borderRadius: BorderRadius.circular(8.0),
+                onTap: () {
+                  launchUrl(
+                    Uri.parse('https://portal.nauta.cu'),
+                    mode: LaunchMode.inAppBrowserView,
+                  );
+                },
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 6.0),
+                  child: Row(
+                    children: [
+                      Icon(
+                        AppIcons.accountCircle,
+                        size: 16.0,
+                        color: colorScheme.onSurfaceVariant.withValues(alpha: 0.7),
+                      ),
+                      const SizedBox(width: 10.0),
+                      Text(
+                        'Portal Nauta',
+                        style: TextStyle(
+                          fontSize: 12.0,
+                          color: colorScheme.onSurface,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 2.0),
+            child: Material(
+              color: Colors.transparent,
+              borderRadius: BorderRadius.circular(8.0),
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                borderRadius: BorderRadius.circular(8.0),
+                onTap: _showInfoDialog,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 6.0),
+                  child: Row(
+                    children: [
+                      Icon(
+                        AppIcons.info,
+                        size: 16.0,
+                        color: colorScheme.onSurfaceVariant.withValues(alpha: 0.7),
+                      ),
+                      const SizedBox(width: 10.0),
+                      Text(
+                        'Acerca de Meco',
+                        style: TextStyle(
+                          fontSize: 12.0,
+                          color: colorScheme.onSurface,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 2.0),
+            child: Material(
+              color: Colors.transparent,
+              borderRadius: BorderRadius.circular(8.0),
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                borderRadius: BorderRadius.circular(8.0),
+                onTap: () {
+                  launchUrl(
+                    Uri.parse('https://hivepen.com'),
+                    mode: LaunchMode.externalApplication,
+                  );
+                },
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 6.0),
+                  child: Row(
+                    children: [
+                      Icon(
+                        AppIcons.favorite,
+                        size: 16.0,
+                        color: Colors.red,
+                      ),
+                      const SizedBox(width: 10.0),
+                      Text(
+                        'Apoyar',
+                        style: TextStyle(
+                          fontSize: 12.0,
+                          color: colorScheme.onSurface,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 12.0),
+        ],
+      );
+
+      return GlassContainer(
+        width: 240,
+        height: double.infinity,
+        useOwnLayer: true,
+        shape: const LiquidRoundedRectangle(borderRadius: 0),
+        padding: EdgeInsets.zero,
+        child: railContent,
+      );
+    }
 
     return Container(
       width: 240,
