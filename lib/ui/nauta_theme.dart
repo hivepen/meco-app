@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 const List<String> iconOptions = [
@@ -46,33 +47,77 @@ IconData getIconByName(String name) {
 }
 
 class NautaTheme {
-  static final ThemeData lightTheme = ThemeData(
-    useMaterial3: true,
-    brightness: Brightness.light,
-    colorScheme: ColorScheme.fromSeed(
+  static ThemeData get lightTheme {
+    final isMac = defaultTargetPlatform == TargetPlatform.macOS;
+    final baseScheme = ColorScheme.fromSeed(
       seedColor: const Color(0xFF5A78FF),
       brightness: Brightness.light,
       primary: const Color(0xFF5A78FF),
       error: const Color(0xFFFF5E5E),
-    ),
-    scrollbarTheme: const ScrollbarThemeData(
-      thumbVisibility: WidgetStatePropertyAll(true),
-    ),
-  );
+    );
 
-  static final ThemeData darkTheme = ThemeData(
-    useMaterial3: true,
-    brightness: Brightness.dark,
-    colorScheme: ColorScheme.fromSeed(
+    final colorScheme = isMac
+        ? baseScheme.copyWith(
+            surface: const Color(0xFFF6F6F6),
+            surfaceDim: const Color(0xFFE5E5E5),
+            surfaceBright: const Color(0xFFFCFCFC),
+            surfaceContainerLowest: const Color(0xFFFFFFFF),
+            surfaceContainerLow: const Color(0xFFF0F0F0),
+            surfaceContainer: const Color(0xFFEBEBEB),
+            surfaceContainerHigh: const Color(0xFFE2E2E2),
+            surfaceContainerHighest: const Color(0xFFDCDCDC),
+            onSurface: const Color(0xFF1C1C1C),
+            onSurfaceVariant: const Color(0xFF656565),
+            outline: const Color(0xFFB0B0B0),
+            outlineVariant: const Color(0xFFE0E0E0),
+          )
+        : baseScheme;
+
+    return ThemeData(
+      useMaterial3: true,
+      brightness: Brightness.light,
+      colorScheme: colorScheme,
+      scrollbarTheme: const ScrollbarThemeData(
+        thumbVisibility: WidgetStatePropertyAll(true),
+      ),
+    );
+  }
+
+  static ThemeData get darkTheme {
+    final isMac = defaultTargetPlatform == TargetPlatform.macOS;
+    final baseScheme = ColorScheme.fromSeed(
       seedColor: const Color(0xFF5A78FF),
       brightness: Brightness.dark,
       primary: const Color(0xFF829FFF),
       error: const Color(0xFFFF6B6B),
-    ),
-    scrollbarTheme: const ScrollbarThemeData(
-      thumbVisibility: WidgetStatePropertyAll(true),
-    ),
-  );
+    );
+
+    final colorScheme = isMac
+        ? baseScheme.copyWith(
+            surface: const Color(0xFF1E1E1E),
+            surfaceDim: const Color(0xFF181818),
+            surfaceBright: const Color(0xFF383838),
+            surfaceContainerLowest: const Color(0xFF141414),
+            surfaceContainerLow: const Color(0xFF222222),
+            surfaceContainer: const Color(0xFF282828),
+            surfaceContainerHigh: const Color(0xFF2E2E2E),
+            surfaceContainerHighest: const Color(0xFF363636),
+            onSurface: const Color(0xFFF0F0F0),
+            onSurfaceVariant: const Color(0xFFA6A6A6),
+            outline: const Color(0xFF4A4A4A),
+            outlineVariant: const Color(0xFF333333),
+          )
+        : baseScheme;
+
+    return ThemeData(
+      useMaterial3: true,
+      brightness: Brightness.dark,
+      colorScheme: colorScheme,
+      scrollbarTheme: const ScrollbarThemeData(
+        thumbVisibility: WidgetStatePropertyAll(true),
+      ),
+    );
+  }
 }
 
 class CuteRouterGraphic extends StatelessWidget {
