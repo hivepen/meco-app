@@ -47,12 +47,15 @@ IconData getIconByName(String name) {
 }
 
 class NautaTheme {
-  static ThemeData get lightTheme {
+  static ThemeData lightTheme({Color? macosAccentColor}) {
     final isMac = defaultTargetPlatform == TargetPlatform.macOS;
+    final primaryColor = (isMac && macosAccentColor != null)
+        ? macosAccentColor
+        : const Color(0xFF5A78FF);
     final baseScheme = ColorScheme.fromSeed(
-      seedColor: const Color(0xFF5A78FF),
+      seedColor: primaryColor,
       brightness: Brightness.light,
-      primary: const Color(0xFF5A78FF),
+      primary: primaryColor,
       error: const Color(0xFFFF5E5E),
     );
 
@@ -87,12 +90,15 @@ class NautaTheme {
     );
   }
 
-  static ThemeData get darkTheme {
+  static ThemeData darkTheme({Color? macosAccentColor}) {
     final isMac = defaultTargetPlatform == TargetPlatform.macOS;
+    final primaryColor = (isMac && macosAccentColor != null)
+        ? macosAccentColor
+        : const Color(0xFF829FFF);
     final baseScheme = ColorScheme.fromSeed(
-      seedColor: const Color(0xFF5A78FF),
+      seedColor: primaryColor,
       brightness: Brightness.dark,
-      primary: const Color(0xFF829FFF),
+      primary: primaryColor,
       error: const Color(0xFFFF6B6B),
     );
 

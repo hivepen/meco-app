@@ -7,8 +7,8 @@ void main() {
   test('NautaTheme on Android keeps original seed-based surface colors', () {
     debugDefaultTargetPlatformOverride = TargetPlatform.android;
 
-    final lightScheme = NautaTheme.lightTheme.colorScheme;
-    final darkScheme = NautaTheme.darkTheme.colorScheme;
+    final lightScheme = NautaTheme.lightTheme().colorScheme;
+    final darkScheme = NautaTheme.darkTheme().colorScheme;
 
     expect(lightScheme.primary, equals(const Color(0xFF5A78FF)));
     expect(darkScheme.primary, equals(const Color(0xFF829FFF)));
@@ -19,8 +19,8 @@ void main() {
   test('NautaTheme on macOS neutralizes surface colors to gray', () {
     debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
 
-    final lightScheme = NautaTheme.lightTheme.colorScheme;
-    final darkScheme = NautaTheme.darkTheme.colorScheme;
+    final lightScheme = NautaTheme.lightTheme().colorScheme;
+    final darkScheme = NautaTheme.darkTheme().colorScheme;
 
     // Primary accents stay blue
     expect(lightScheme.primary, equals(const Color(0xFF5A78FF)));

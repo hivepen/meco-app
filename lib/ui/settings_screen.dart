@@ -1,5 +1,11 @@
+import 'package:flutter/foundation.dart';
+import 'package:macos_ui/macos_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:settings_ui/settings_ui.dart';
+// ignore: implementation_imports
+import 'package:settings_ui/src/split/macos_split.dart';
+// ignore: implementation_imports
+import 'package:settings_ui/src/split/split_scopes.dart';
 import '../state/nauta_view_model.dart';
 import 'adaptive/meco_dialog.dart';
 import 'app_icons.dart';
@@ -123,18 +129,33 @@ class SettingsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final width = MediaQuery.sizeOf(context).width;
     final isExpanded = width >= 720.0;
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final isMac = defaultTargetPlatform == TargetPlatform.macOS;
+
+    final settingsTheme = isMac
+        ? SettingsThemeData(
+            selectedTileColor: colorScheme.primary,
+            leadingIconsColor: colorScheme.primary,
+          )
+        : null;
 
     if (isExpanded) {
       return SettingsSplitView(
         title: const Text('Ajustes'),
         layout: SettingsSplitLayout.split,
         initialDestinationId: SettingsRegistry.themeMode.sectionId,
+        lightTheme: settingsTheme,
+        darkTheme: settingsTheme,
         sections: [
           SettingsSection(
             title: const Text('Apariencia'),
             tiles: [
               SettingsTile.navigation(
-                leading: Icon(SettingsRegistry.themeMode.iconToken),
+                leading: _SidebarLeadingIcon(
+                  iconToken: SettingsRegistry.themeMode.iconToken,
+                  sectionId: SettingsRegistry.themeMode.sectionId,
+                ),
                 title: Text(SettingsRegistry.themeMode.titleKey),
                 value: Text(
                   SettingsRegistry.themeMode.valueFormatter!(uiState.themeMode),
@@ -143,6 +164,8 @@ class SettingsScreen extends StatelessWidget {
                   id: SettingsRegistry.themeMode.sectionId,
                   title: const Text('Apariencia'),
                   builder: (context) => SettingsList(
+                    lightTheme: settingsTheme,
+                    darkTheme: settingsTheme,
                     sections: [
                       SettingsSection(
                         title: const Text('Tema de la aplicación'),
@@ -180,7 +203,10 @@ class SettingsScreen extends StatelessWidget {
             title: const Text('Tarifas (CUP / Hora)'),
             tiles: [
               SettingsTile.navigation(
-                leading: Icon(SettingsRegistry.rateInternational.iconToken),
+                leading: _SidebarLeadingIcon(
+                  iconToken: SettingsRegistry.rateInternational.iconToken,
+                  sectionId: SettingsRegistry.rateInternational.sectionId,
+                ),
                 title: const Text('Tarifas'),
                 value: Text(
                   '${uiState.rateInternational} / ${uiState.rateNational} CUP',
@@ -189,6 +215,8 @@ class SettingsScreen extends StatelessWidget {
                   id: SettingsRegistry.rateInternational.sectionId,
                   title: const Text('Tarifas (CUP / Hora)'),
                   builder: (context) => SettingsList(
+                    lightTheme: settingsTheme,
+                    darkTheme: settingsTheme,
                     sections: [
                       SettingsSection(
                         title: const Text('Tarifas Configuradas'),
@@ -230,7 +258,10 @@ class SettingsScreen extends StatelessWidget {
             title: const Text('Avanzado'),
             tiles: [
               SettingsTile.navigation(
-                leading: Icon(SettingsRegistry.devMode.iconToken),
+                leading: _SidebarLeadingIcon(
+                  iconToken: SettingsRegistry.devMode.iconToken,
+                  sectionId: SettingsRegistry.devMode.sectionId,
+                ),
                 title: Text(SettingsRegistry.devMode.titleKey),
                 value: Text(
                   uiState.isDeveloperModeEnabled ? 'Activado' : 'Desactivado',
@@ -239,6 +270,8 @@ class SettingsScreen extends StatelessWidget {
                   id: SettingsRegistry.devMode.sectionId,
                   title: const Text('Avanzado'),
                   builder: (context) => SettingsList(
+                    lightTheme: settingsTheme,
+                    darkTheme: settingsTheme,
                     sections: [
                       SettingsSection(
                         title: const Text('Opciones Desarrollador'),
@@ -251,6 +284,7 @@ class SettingsScreen extends StatelessWidget {
                             ),
                             initialValue: uiState.isDeveloperModeEnabled,
                             onToggle: onDeveloperModeChanged,
+                            activeSwitchColor: isMac ? colorScheme.primary : null,
                           ),
                         ],
                       ),
@@ -265,6 +299,8 @@ class SettingsScreen extends StatelessWidget {
     }
 
     return SettingsList(
+      lightTheme: settingsTheme,
+      darkTheme: settingsTheme,
       sections: [
         SettingsSection(
           title: const Text('Apariencia'),
@@ -304,10 +340,55 @@ class SettingsScreen extends StatelessWidget {
               description: Text(SettingsRegistry.devMode.subtitleKey!),
               initialValue: uiState.isDeveloperModeEnabled,
               onToggle: onDeveloperModeChanged,
+              activeSwitchColor: isMac ? colorScheme.primary : null,
             ),
           ],
         ),
       ],
     );
+  }
+}
+
+class _SidebarLeadingIcon extends StatelessWidget {
+  final IconData iconToken;
+  final String sectionId;
+
+  const _SidebarLeadingIcon({
+    required this.iconToken,
+    required this.sectionId,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final isMac = defaultTargetPlatform == TargetPlatform.macOS;
+    if (!isMac) {
+      return Icon(iconToken);
+    }
+
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final scope = SettingsSplitListScope.maybeOf(context);
+    final isSelected =
+        scope != null && scope.isSplit && scope.selectedId == sectionId;
+
+    if (!isSelected) {
+      return Icon(iconToken, color: colorScheme.primary);
+    }
+
+    final isWindowActive = MacosWindowActivity.isActiveOf(context);
+    if (isWindowActive) {
+      return Icon(iconToken);
+    }
+
+    final macosTheme = MacosTheme.maybeOf(context);
+    final activeAccentColor = macosTheme != null
+        ? MacosThemeData(
+            brightness: theme.brightness,
+            accentColor: macosTheme.accentColor,
+            isMainWindow: true,
+          ).primaryColor
+        : colorScheme.primary;
+
+    return Icon(iconToken, color: activeAccentColor);
   }
 }

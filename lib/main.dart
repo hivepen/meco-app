@@ -1,6 +1,8 @@
+import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
+import 'package:macos_ui/macos_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -23,6 +25,9 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   if (isDesktop) {
     await windowManager.ensureInitialized();
+    if (defaultTargetPlatform == TargetPlatform.macOS) {
+      await WindowManipulator.initialize(enableWindowDelegate: true);
+    }
     final windowOptions = WindowOptions(
       size: const Size(1100, 750),
       minimumSize: const Size(400, 600),
@@ -83,6 +88,57 @@ class MecoScrollBehavior extends MaterialScrollBehavior {
   }
 }
 
+class MacosSystemAccentScope extends StatefulWidget {
+  final Widget Function(
+    BuildContext context,
+    AccentColor macosAccent,
+    bool isWindowMain,
+  ) builder;
+
+  const MacosSystemAccentScope({super.key, required this.builder});
+
+  @override
+  State<MacosSystemAccentScope> createState() => _MacosSystemAccentScopeState();
+}
+
+class _MacosSystemAccentScopeState extends State<MacosSystemAccentScope> {
+  StreamSubscription<void>? _accentSub;
+  StreamSubscription<bool>? _windowMainSub;
+
+  @override
+  void initState() {
+    super.initState();
+    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.macOS) {
+      _accentSub = AccentColorListener.instance.onChanged.listen((_) {
+        if (mounted) setState(() {});
+      });
+      _windowMainSub = WindowMainStateListener.instance.onChanged.listen((_) {
+        if (mounted) setState(() {});
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _accentSub?.cancel();
+    _windowMainSub?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isMac = !kIsWeb && defaultTargetPlatform == TargetPlatform.macOS;
+    final macosAccent = isMac
+        ? (AccentColorListener.instance.currentAccentColor ?? AccentColor.blue)
+        : AccentColor.blue;
+    final isWindowMain = isMac
+        ? WindowMainStateListener.instance.isMainWindow
+        : true;
+
+    return widget.builder(context, macosAccent, isWindowMain);
+  }
+}
+
 class MecoRootApp extends StatelessWidget {
   final NautaViewModel viewModel;
 
@@ -100,14 +156,65 @@ class MecoRootApp extends StatelessWidget {
           _ => ThemeMode.system,
         };
 
-        return MaterialApp(
-          title: 'Meco',
-          debugShowCheckedModeBanner: false,
-          theme: NautaTheme.lightTheme,
-          darkTheme: NautaTheme.darkTheme,
-          themeMode: themeMode,
-          scrollBehavior: const MecoScrollBehavior(),
-          home: MecoApp(viewModel: viewModel),
+        return MacosSystemAccentScope(
+          builder: (context, macosAccent, isWindowMain) {
+            final isMac = !kIsWeb && defaultTargetPlatform == TargetPlatform.macOS;
+
+            final lightAccentColor = isMac
+                ? MacosThemeData(
+                    brightness: Brightness.light,
+                    accentColor: macosAccent,
+                    isMainWindow: isWindowMain,
+                  ).primaryColor
+                : null;
+
+            final darkAccentColor = isMac
+                ? MacosThemeData(
+                    brightness: Brightness.dark,
+                    accentColor: macosAccent,
+                    isMainWindow: isWindowMain,
+                  ).primaryColor
+                : null;
+
+            final lightThemeData = NautaTheme.lightTheme(
+              macosAccentColor: lightAccentColor,
+            );
+            final darkThemeData = NautaTheme.darkTheme(
+              macosAccentColor: darkAccentColor,
+            );
+
+            Widget app = MaterialApp(
+              title: 'Meco',
+              debugShowCheckedModeBanner: false,
+              theme: lightThemeData,
+              darkTheme: darkThemeData,
+              themeMode: themeMode,
+              scrollBehavior: const MecoScrollBehavior(),
+              home: MecoApp(viewModel: viewModel),
+            );
+
+            if (isMac) {
+              final platformBrightness =
+                  MediaQuery.maybeOf(context)?.platformBrightness ??
+                      Brightness.light;
+              final effectiveBrightness = switch (themeMode) {
+                ThemeMode.light => Brightness.light,
+                ThemeMode.dark => Brightness.dark,
+                ThemeMode.system => platformBrightness,
+              };
+
+              app = MacosTheme(
+                data: MacosThemeData(
+                  brightness: effectiveBrightness,
+                  accentColor: macosAccent,
+                  isMainWindow: isWindowMain,
+                ),
+                child: app,
+              );
+            }
+
+            return app;
+          },
         );
       },
     );
@@ -430,7 +537,7 @@ class _MecoAppState extends State<MecoApp> {
         padding: EdgeInsets.only(
           left: isMac ? 20.0 : 24.0,
           right: 20.0,
-          top: isMac ? 48.0 : 32.0,
+          top: isMac ? 38.0 : 32.0,
           bottom: 12.0,
         ),
         child: Text(
@@ -447,6 +554,19 @@ class _MecoAppState extends State<MecoApp> {
     );
 
     if (isMac) {
+      final macosTheme = MacosTheme.maybeOf(context);
+      final isWindowMain = WindowMainStateListener.instance.isMainWindow;
+      final activeAccentColor = macosTheme != null
+          ? MacosThemeData(
+              brightness: theme.brightness,
+              accentColor: macosTheme.accentColor,
+              isMainWindow: true,
+            ).primaryColor
+          : colorScheme.primary;
+
+      final selectedFgColor =
+          isWindowMain ? colorScheme.onPrimary : activeAccentColor;
+
       final railContent = Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -475,7 +595,7 @@ class _MecoAppState extends State<MecoApp> {
                           dest.iconToken,
                           size: 18.0,
                           color: isSelected
-                              ? colorScheme.onPrimary
+                              ? selectedFgColor
                               : colorScheme.onSurfaceVariant,
                         ),
                         const SizedBox(width: 10.0),
@@ -487,7 +607,7 @@ class _MecoAppState extends State<MecoApp> {
                                 ? FontWeight.w600
                                 : FontWeight.normal,
                             color: isSelected
-                                ? colorScheme.onPrimary
+                                ? selectedFgColor
                                 : colorScheme.onSurface,
                           ),
                         ),
@@ -614,21 +734,60 @@ class _MecoAppState extends State<MecoApp> {
         ],
       );
 
+      if (!isWindowMain) {
+        return Container(
+          width: 224,
+          height: double.infinity,
+          margin: const EdgeInsets.only(
+            left: 10.0,
+            top: 10.0,
+            bottom: 10.0,
+            right: 6.0,
+          ),
+          clipBehavior: Clip.antiAlias,
+          decoration: ShapeDecoration(
+            color: colorScheme.surfaceContainer,
+            shape: const LiquidRoundedSuperellipse(borderRadius: 16),
+          ),
+          child: railContent,
+        );
+      }
+
       return GlassContainer(
-        width: 240,
+        width: 224,
         height: double.infinity,
+        margin: const EdgeInsets.only(
+          left: 10.0,
+          top: 10.0,
+          bottom: 10.0,
+          right: 6.0,
+        ),
         useOwnLayer: true,
-        shape: const LiquidRoundedRectangle(borderRadius: 0),
+        shape: const LiquidRoundedSuperellipse(borderRadius: 16),
+        clipBehavior: Clip.antiAlias,
         padding: EdgeInsets.zero,
-        child: railContent,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                colorScheme.primary.withValues(alpha: 0.08),
+                colorScheme.primary.withValues(alpha: 0.0),
+              ],
+            ),
+          ),
+          child: railContent,
+        ),
       );
     }
 
-    return Container(
-      width: 240,
+    return Material(
       color: colorScheme.surfaceContainer,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: SizedBox(
+        width: 240,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           headerWidget,
           const SizedBox(height: 16.0),
@@ -717,7 +876,8 @@ class _MecoAppState extends State<MecoApp> {
           const SizedBox(height: 16.0),
         ],
       ),
-    );
+    ),
+  );
   }
 
   @override
@@ -754,11 +914,12 @@ class _MecoAppState extends State<MecoApp> {
         body: Row(
           children: [
             _buildSideRail(context, colorScheme, theme),
-            VerticalDivider(
-              width: 1,
-              thickness: 1,
-              color: colorScheme.onSurfaceVariant.withAlpha(20),
-            ),
+            if (defaultTargetPlatform != TargetPlatform.macOS)
+              VerticalDivider(
+                width: 1,
+                thickness: 1,
+                color: colorScheme.onSurfaceVariant.withAlpha(20),
+              ),
             Expanded(
               child: Center(
                 child: ConstrainedBox(
