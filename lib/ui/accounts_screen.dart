@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:material_ui/material_ui.dart';
 import '../models/nauta_account.dart';
 import '../state/nauta_view_model.dart';
@@ -12,6 +14,7 @@ class AccountsScreen extends StatelessWidget {
   final void Function(NautaAccount account) onDeleteAccount;
   final void Function(NautaAccount account) onEditAccount;
   final VoidCallback onClearError;
+  final VoidCallback onAddAccount;
 
   const AccountsScreen({
     super.key,
@@ -22,6 +25,7 @@ class AccountsScreen extends StatelessWidget {
     required this.onDeleteAccount,
     required this.onEditAccount,
     required this.onClearError,
+    required this.onAddAccount,
   });
 
   void _showAccountBottomSheet(BuildContext context, NautaAccount account) {
@@ -146,19 +150,36 @@ class AccountsScreen extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const SizedBox(height: 16.0),
-          Padding(
-            padding: const EdgeInsets.only(bottom: 16.0, left: 8.0),
-            child: Text(
-              'Mis Cuentas',
-              style: theme.textTheme.headlineMedium?.copyWith(
-                fontWeight: FontWeight.bold,
-                color: colorScheme.onSurface,
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(bottom: 16.0, left: 8.0),
+                child: Text(
+                  'Mis Cuentas',
+                  style: theme.textTheme.headlineMedium?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    color: colorScheme.onSurface,
+                  ),
+                ),
               ),
-            ),
+              if (defaultTargetPlatform == TargetPlatform.macOS)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 16.0, right: 8.0),
+                  child: GlassIconButton(
+                    icon: Icon(AppIcons.add),
+                    onPressed: onAddAccount,
+                    semanticLabel: 'Añadir cuenta',
+                  ),
+                ),
+            ],
           ),
           Expanded(
             child: ListView.separated(
-              padding: const EdgeInsets.only(bottom: 80.0),
+              padding: EdgeInsets.only(
+                bottom: defaultTargetPlatform == TargetPlatform.macOS ? 16.0 : 80.0,
+              ),
               itemCount: accounts.length,
               separatorBuilder: (_, __) => const SizedBox(height: 12.0),
               itemBuilder: (context, index) {

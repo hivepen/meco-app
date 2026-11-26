@@ -894,23 +894,25 @@ class _MecoAppState extends State<MecoApp> {
     if (isExpanded) {
       scaffoldContent = Scaffold(
         // backgroundColor: colorScheme.surface,
-        floatingActionButton: _currentScreen == _ScreenType.accounts
-            ? FloatingActionButton(
-                backgroundColor: colorScheme.primary,
-                elevation: 6.0,
-                onPressed: () {
-                  setState(() {
-                    _accountToEdit = null;
-                    _currentScreen = _ScreenType.accountForm;
-                  });
-                },
-                child: Icon(
-                  AppIcons.add,
-                  color: Colors.white,
-                  semanticLabel: 'Añadir Cuenta',
-                ),
-              )
-            : null,
+        floatingActionButton:
+            _currentScreen == _ScreenType.accounts &&
+                    defaultTargetPlatform != TargetPlatform.macOS
+                ? FloatingActionButton(
+                    backgroundColor: colorScheme.primary,
+                    elevation: 6.0,
+                    onPressed: () {
+                      setState(() {
+                        _accountToEdit = null;
+                        _currentScreen = _ScreenType.accountForm;
+                      });
+                    },
+                    child: Icon(
+                      AppIcons.add,
+                      color: Colors.white,
+                      semanticLabel: 'Añadir Cuenta',
+                    ),
+                  )
+                : null,
         body: Row(
           children: [
             _buildSideRail(context, colorScheme, theme),
@@ -985,23 +987,25 @@ class _MecoAppState extends State<MecoApp> {
                   );
                 }).toList(),
               ),
-        floatingActionButton: _currentScreen == _ScreenType.accounts
-            ? FloatingActionButton(
-                backgroundColor: colorScheme.primary,
-                elevation: 6.0,
-                onPressed: () {
-                  setState(() {
-                    _accountToEdit = null;
-                    _currentScreen = _ScreenType.accountForm;
-                  });
-                },
-                child: Icon(
-                  AppIcons.add,
-                  color: Colors.white,
-                  semanticLabel: 'Añadir Cuenta',
-                ),
-              )
-            : null,
+        floatingActionButton:
+            _currentScreen == _ScreenType.accounts &&
+                    defaultTargetPlatform != TargetPlatform.macOS
+                ? FloatingActionButton(
+                    backgroundColor: colorScheme.primary,
+                    elevation: 6.0,
+                    onPressed: () {
+                      setState(() {
+                        _accountToEdit = null;
+                        _currentScreen = _ScreenType.accountForm;
+                      });
+                    },
+                    child: Icon(
+                      AppIcons.add,
+                      color: Colors.white,
+                      semanticLabel: 'Añadir Cuenta',
+                    ),
+                  )
+                : null,
         body: _buildBody(uiState, accounts),
       );
     }
@@ -1169,6 +1173,12 @@ class _MecoAppState extends State<MecoApp> {
             });
           },
           onClearError: () => widget.viewModel.clearError(),
+          onAddAccount: () {
+            setState(() {
+              _accountToEdit = null;
+              _currentScreen = _ScreenType.accountForm;
+            });
+          },
         );
       case _ScreenType.network:
         return NetworkScreen(
